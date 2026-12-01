@@ -275,7 +275,7 @@
                             @php
                                 $jenisIzin  = $ambil($item, 'jenis_izin');
                                 $alasanIzin = $ambil($item, 'alasan_izin');
-                                $progress   = $ambil($item, 'progress');
+                                $progress   = $ambil($item, 'progress_hari_ini');
 
                                 // data contoh (hapus dengan $pakaiDummy = false)
                                 if ($pakaiDummy) {
@@ -285,7 +285,6 @@
                                         'Sakit' => 'Demam dan sedang istirahat sesuai anjuran dokter.',
                                         default => null,
                                     };
-                                    $progress   ??= ['Mengerjakan halaman login', 'Revisi tampilan dashboard', 'Selesai', 'Menunggu review', 'Belum dimulai'][$loop->index % 5];
                                 }
 
                                 $adaIzin = in_array($jenisIzin, ['Izin', 'Sakit'], true);
