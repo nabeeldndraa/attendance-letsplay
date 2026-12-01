@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\LeaveRequest;
 use App\Models\Presensi;
+use App\Models\RiwayatPoin;
 use App\Models\User;
 use App\Services\AdminRequestDecisionService;
 use Carbon\Carbon;
@@ -228,8 +229,37 @@ class AdminDashboardController extends Controller
             ->groupBy('users.id', 'users.nama')
             ->orderByDesc('poin')
             ->orderBy('users.nama')
-            ->limit(3)
-            ->get();
+            ->get()
+            ->keyBy('id');
+
+        $poinBonusBulanIni = RiwayatPoin::query()
+            ->with('user:id,nama')
+            ->where('periode_bulan', $bulanPilih->format('Y-m'))
+            ->get()
+            ->groupBy('id_user');
+
+        foreach ($poinBonusBulanIni as $idUser => $catatanPoin) {
+            $baris = $leaderboardBulanIni->get($idUser);
+
+            if (! $baris) {
+                $baris = (object) [
+                    'id' => $idUser,
+                    'nama' => $catatanPoin->first()->user?->nama ?? 'Peserta',
+                    'poin' => 0,
+                ];
+                $leaderboardBulanIni->put($idUser, $baris);
+            }
+
+            $baris->poin = (int) $baris->poin + (int) $catatanPoin->sum('poin');
+        }
+
+        $leaderboardBulanIni = $leaderboardBulanIni
+            ->sort(function ($a, $b) {
+                return ((int) $b->poin <=> (int) $a->poin)
+                    ?: strcmp($a->nama, $b->nama);
+            })
+            ->values()
+            ->take(3);
 
         $daftarPeserta = User::where('role', 'user')
             ->select(

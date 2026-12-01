@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminAnnouncementController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminNotificationController;
+use App\Http\Controllers\AdminPointController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleAuthController;
@@ -152,7 +153,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         'toggleStatus',
     ])->name('data-user.status');
 
-    Route::view('/tambah-point', 'admin.tambah-point')->name('tambah-point');
+    Route::get('/tambah-point', [AdminPointController::class, 'index'])
+        ->name('tambah-point');
+    Route::post('/tambah-point', [AdminPointController::class, 'store'])
+        ->name('tambah-point.store');
 
     Route::view('/leaderboard', 'admin.leaderboard')->name('leaderboard');
     Route::get('/notifikasi', [

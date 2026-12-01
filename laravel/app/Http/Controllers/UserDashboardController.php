@@ -69,10 +69,23 @@ class UserDashboardController extends Controller
         $poin = (clone $presensi)
             ->whereIn('status_presensi', $statusHadir)
             ->sum('point_didapat');
+        $poin += $user->riwayatPoin()
+            ->whereBetween('periode_bulan', [
+                $periodStart->format('Y-m'),
+                $periodEnd->format('Y-m'),
+            ])
+            ->sum('poin');
         $poinKemarin = (clone $presensi)
             ->whereIn('status_presensi', $statusHadir)
             ->whereDate('tanggal', $yesterday->toDateString())
             ->sum('point_didapat');
+        $poinKemarin += $user->riwayatPoin()
+            ->whereBetween('periode_bulan', [
+                $periodStart->format('Y-m'),
+                $periodEnd->format('Y-m'),
+            ])
+            ->whereDate('created_at', $yesterday->toDateString())
+            ->sum('poin');
 
         $presensiTerakhir = (clone $presensi)
             ->with('lokasiKantor')

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\LeaveRequest;
 use App\Models\Presensi;
+use App\Models\RiwayatPoin;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -84,6 +85,25 @@ class UserDashboardTest extends TestCase
             ->assertViewHas('stat', function (array $stat): bool {
                 return $stat['hari_kerja'] === 3 && $stat['alpha'] === 2;
             });
+    }
+
+    public function test_dashboard_includes_manual_bonus_points_in_the_current_month_total(): void
+    {
+            $user = $this->createUser();
+            $this->createPresensi($user, '2026-10-27', 'Tepat Waktu', 10);
+            RiwayatPoin::create([
+                'id_user' => $user->getKey(),
+                'poin' => 25,
+                'keterangan' => 'Workshop',
+                'periode_bulan' => '2026-10',
+            ]);
+
+            $this->actingAs($user)
+                ->get('/dashboard-test')
+                ->assertOk()
+                ->assertViewHas('stat', function (array $stat): bool {
+                    return $stat['poin'] === 35;
+                });
     }
 
     private function createUser(): User
