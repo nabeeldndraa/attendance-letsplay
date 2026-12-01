@@ -14,7 +14,6 @@
     @php
         $totalSemua = $total ?? $pengumuman->total();
         $urut       = request('urut') === 'terlama' ? 'terlama' : 'terbaru';
-        $adaShow    = \Illuminate\Support\Facades\Route::has('admin.pengumuman.show');
 
         $pengumuman->appends(request()->except('page'));
     @endphp
@@ -112,11 +111,14 @@
                         $terbit  = ($item->status ?? 'terbit') === 'terbit';
                         $tanggal = optional($item->created_at)->locale('id')->translatedFormat('d F Y');
                         $judul   = $item->judul ?? \Illuminate\Support\Str::limit($item->isi, 50);
-                        $href    = $adaShow ? route('admin.pengumuman.show', $item->id) : null;
-                        $tag     = $href ? 'a' : 'div';
                     @endphp
 
-                    <{{ $tag }} @if ($href) href="{{ $href }}" @endif class="pgm-item">
+                    <div class="pgm-item" role="button" tabindex="0" aria-haspopup="dialog"
+                        data-judul="{{ $judul }}"
+                        data-isi="{{ $item->isi }}"
+                        data-tanggal="{{ $tanggal }}"
+                        data-status="{{ $terbit ? 'Terbit' : 'Draft' }}">
+
                         <span class="pgm-item-ico" aria-hidden="true">
                             <svg class="ico"><use href="#i-megaphone"/></svg>
                         </span>
@@ -136,7 +138,7 @@
                         </span>
 
                         <svg class="ico pgm-go" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-                    </{{ $tag }}>
+                    </div>
                 @empty
                     <div class="pgm-empty">
                         <svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg>
@@ -194,6 +196,38 @@
 
         </div>
     </section>
+        {{-- ===== Pop-up detail pengumuman ===== --}}
+        <dialog class="pgm-dialog" id="pgmDetail" aria-labelledby="pgmDetailJudul">
+            <div class="pgm-dialog-head">
+                <span class="pgm-dialog-ico" aria-hidden="true">
+                    <svg class="ico"><use href="#i-megaphone"/></svg>
+                </span>
+
+                <div class="pgm-dialog-headtext">
+                    <h3 id="pgmDetailJudul">Detail Pengumuman</h3>
+                    <div class="pgm-dialog-meta">
+                        <span class="pgm-badge" id="pgmDetailStatus"></span>
+                        <span class="pgm-date">
+                            <svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>
+                            <span id="pgmDetailTanggal"></span>
+                        </span>
+                    </div>
+                </div>
+
+                <button type="button" class="pgm-dialog-x" id="pgmDetailX" aria-label="Tutup">
+                    <svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>
+                </button>
+            </div>
+
+            <div class="pgm-dialog-body">
+                <h4 id="pgmDetailSub" hidden></h4>
+                <p id="pgmDetailIsi"></p>
+            </div>
+
+            <div class="pgm-dialog-foot">
+                <button type="button" class="pgm-btn" id="pgmDetailTutup">Tutup</button>
+            </div>
+        </dialog>
 @endsection
 
 @push('scripts')

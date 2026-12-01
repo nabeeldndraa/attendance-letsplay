@@ -32,6 +32,7 @@
 
 /* ---------- Statistik ---------- */
 .tp-stats {
+    padding-top: 25px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
@@ -227,10 +228,9 @@ input:focus-visible + .tp-box {
 .tp-thead,
 .tp-row {
     display: grid;
-    grid-template-columns: 26px minmax(0, 1.9fr) minmax(0, 1.1fr) minmax(
-            0,
-            1fr
-        ) 110px;
+    grid-template-columns:
+        26px minmax(0, 1.9fr) minmax(0, 1.1fr) minmax(0, 1fr)
+        110px;
     align-items: center;
     gap: 14px;
     padding: 0 18px;
@@ -606,6 +606,7 @@ input[type="number"].tp-input::-webkit-inner-spin-button {
 /* ---------- Mobile <=768 ---------- */
 @media (max-width: 768px) {
     .tp-stats {
+        padding-top: 15px;
         grid-template-columns: 1fr;
         gap: 12px;
     }
