@@ -224,4 +224,94 @@
             kirim.disabled = true;
         });
     }
+    /* =====================================================
+       4. POP-UP DETAIL PENGUMUMAN
+       Klik (atau Enter / Spasi) pada baris pengumuman -> tampil lengkap.
+       Memakai delegasi event di #pgmListWrap, jadi tetap jalan setelah
+       daftar diganti lewat fetch (pindah halaman / cari / urut).
+       ===================================================== */
+    var detail = document.getElementById("pgmDetail");
+
+    if (wrap && detail) {
+        var dStatus = document.getElementById("pgmDetailStatus");
+        var dTanggal = document.getElementById("pgmDetailTanggal");
+        var dSub = document.getElementById("pgmDetailSub");
+        var dIsi = document.getElementById("pgmDetailIsi");
+        var dBody = detail.querySelector(".pgm-dialog-body");
+        var itemTerakhir = null;
+
+        function bukaDetail(item) {
+            itemTerakhir = item;
+
+            var judul = item.getAttribute("data-judul") || "";
+            var teks = item.getAttribute("data-isi") || "";
+            var status = item.getAttribute("data-status") || "Terbit";
+
+            // Judul otomatis (potongan awal isi + "...") tidak perlu ditampilkan dobel
+            var awal = judul.replace(/(\.{3}|\u2026)\s*$/, "").trim();
+            var judulSendiri = awal !== "" && teks.trim().indexOf(awal) !== 0;
+
+            dSub.textContent = judul;
+            dSub.hidden = !judulSendiri;
+            dIsi.textContent = teks;
+            dTanggal.textContent = item.getAttribute("data-tanggal") || "";
+
+            dStatus.textContent = status;
+            dStatus.className =
+                "pgm-badge " +
+                (status === "Terbit"
+                    ? "pgm-badge--terbit"
+                    : "pgm-badge--draft");
+
+            if (typeof detail.showModal === "function") {
+                detail.showModal();
+            } else {
+                detail.setAttribute("open", "");
+            }
+            document.body.style.overflow = "hidden";
+            if (dBody) dBody.scrollTop = 0;
+        }
+
+        function tutupDetail() {
+            if (typeof detail.close === "function") {
+                detail.close();
+            } else {
+                detail.removeAttribute("open");
+                sesudahTutup();
+            }
+        }
+
+        function sesudahTutup() {
+            document.body.style.overflow = "";
+            if (itemTerakhir && document.contains(itemTerakhir)) {
+                itemTerakhir.focus();
+            }
+        }
+
+        wrap.addEventListener("click", function (e) {
+            var item = e.target.closest(".pgm-item");
+            if (item && wrap.contains(item)) bukaDetail(item);
+        });
+
+        wrap.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            var item = e.target.closest(".pgm-item");
+            if (!item || item !== e.target) return;
+            e.preventDefault();
+            bukaDetail(item);
+        });
+
+        detail.addEventListener("close", sesudahTutup); // juga untuk tombol Esc
+        document
+            .getElementById("pgmDetailX")
+            .addEventListener("click", tutupDetail);
+        document
+            .getElementById("pgmDetailTutup")
+            .addEventListener("click", tutupDetail);
+
+        // klik area gelap di luar kotak -> tutup
+        detail.addEventListener("click", function (e) {
+            if (e.target === detail) tutupDetail();
+        });
+    }
 })();
