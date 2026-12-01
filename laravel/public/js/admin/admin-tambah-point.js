@@ -167,15 +167,6 @@
 
     /* ---------- kirim ---------- */
     function kirimSungguhan() {
-        if (form.hasAttribute("data-demo")) {
-            // MODE TAMPILAN: route simpan belum ada, tidak ada yang dikirim.
-            // Otomatis nonaktif begitu route admin.tambah-point.store tersedia.
-            var info = document.getElementById("tpDemo");
-            info.textContent = "Mode tampilan: poin belum disimpan karena backend belum tersedia.";
-            info.hidden = false;
-            info.scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-        }
         kirim.disabled = true;
         form.submit();
     }

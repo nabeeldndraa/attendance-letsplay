@@ -1,16 +1,7 @@
 {{--
     HALAMAN ADMIN: TAMBAH POINT USER
-    Admin memilih satu / beberapa peserta magang lalu memberi poin tambahan
-    (mis. karena ikut event tertentu).
-
-    Data dari controller (opsional, backend TIDAK diubah):
-      $interns : koleksi peserta AKTIF. Tiap item: id, nama, email, instansi, bidang, poin (opsional)
-    Route    : admin.tambah-point        (GET, halaman ini)
-               admin.tambah-point.store  (POST, simpan; dicek dengan Route::has)
-    Field POST: user_ids[] (array id peserta), poin (integer >= 1), keterangan (opsional, maks 120 huruf)
-
-    Selama controller belum mengirim $interns, halaman memakai DATA DUMMY (blok di bawah).
-    Selama route simpan belum ada, form berjalan dalam MODE TAMPILAN (tidak mengirim apa pun).
+    Data peserta aktif dan total poin bulan berjalan disediakan controller.
+    Form menyimpan bonus ke riwayat poin peserta yang dipilih.
 --}}
 @extends('layouts.admin')
 @section('title', 'Tambah Point User')
@@ -21,29 +12,7 @@
 
 @section('content')
     @php
-        /*
-         * TODO (backend): hapus blok dummy ini begitu controller mengirim $interns.
-         */
-        if (! isset($interns)) {
-            $interns = collect([
-                ['filah',   'nafilah@gmail.com',              'poltek',        'video grafer',  120],
-                ['ikan',    'ikan@gmail.com',                 'ikan',          'programming',    85],
-                ['mrt',     'martarinarachminafilah@gmail.com','poltek jember', 'UI/UX Designer', 240],
-                ['Budi Santoso',  'budi.santoso@gmail.com',   'Universitas Brawijaya', 'programming',   60],
-                ['Citra Lestari', 'citra.lestari@gmail.com',  'Politeknik Malang',     'UI/UX Designer', 95],
-                ['Dimas Prakoso', 'dimas.prakoso@gmail.com',  'Universitas Jember',    'video grafer',   40],
-                ['Eka Putri',     'eka.putri@gmail.com',      'Telkom University',     'social media',  150],
-                ['Fajar Nugroho', 'fajar.nugroho@gmail.com',  'Universitas Brawijaya', 'programming',   10],
-                ['Gita Permata',  'gita.permata@gmail.com',   'Politeknik Negeri Jember','social media', 75],
-                ['Hendra Wijaya', 'hendra.wijaya@gmail.com',  'Universitas Negeri Malang','video grafer',  0],
-            ])->map(fn ($d, $i) => (object) [
-                'id' => $i + 1, 'nama' => $d[0], 'email' => $d[1],
-                'instansi' => $d[2], 'bidang' => $d[3], 'poin' => $d[4],
-            ]);
-        }
-
         $totalPeserta = $interns->count();
-        $adaStore     = \Illuminate\Support\Facades\Route::has('admin.tambah-point.store');
         $idTerpilih   = collect(old('user_ids', []))->map(fn ($v) => (string) $v)->all();
     @endphp
 
@@ -59,8 +28,6 @@
     @if (session('success'))
         <div class="tp-alert tp-alert--ok" role="status">{{ session('success') }}</div>
     @endif
-    <div id="tpDemo" class="tp-alert tp-alert--ok" role="status" hidden></div>
-
     {{-- ===== Statistik ===== --}}
     <div class="tp-stats">
         <div class="tp-stat">
@@ -77,9 +44,8 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ $adaStore ? route('admin.tambah-point.store') : '#' }}"
-          id="tpForm" class="tp-layout" novalidate
-          @if (! $adaStore) data-demo="1" @endif>
+    <form method="POST" action="{{ route('admin.tambah-point.store') }}"
+          id="tpForm" class="tp-layout" novalidate>
         @csrf
 
         {{-- ===== KIRI: pilih peserta ===== --}}
@@ -158,7 +124,7 @@
                 <span class="tp-label">Peserta dipilih</span>
                 <p class="tp-chips-empty" id="tpChipsEmpty">Belum ada peserta dipilih.</p>
                 <ul class="tp-chips" id="tpChips" aria-live="polite"></ul>
-                <p class="tp-error" id="tpErrPeserta" role="alert">@error('user_ids'){{ $message }}@enderror</p>
+                <p class="tp-error" id="tpErrPeserta" role="alert">{{ $errors->first('user_ids') ?: $errors->first('user_ids.0') }}</p>
             </div>
 
             <div class="tp-field">

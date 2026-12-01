@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Presensi;
+use App\Models\RiwayatPoin;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,6 +78,45 @@ class AdminDashboardTest extends TestCase
             return $leaderboard->count() === 3
                 && (int) $leaderboard->first()->poin === 10;
         });
+    }
+
+    public function test_admin_monthly_leaderboard_includes_manually_awarded_points(): void
+    {
+        $admin = $this->createUser('admin@example.com', 'admin');
+        $first = $this->createUser('first@example.com');
+        $second = $this->createUser('second@example.com');
+        $this->createPresensi($first, 10);
+        $this->createPresensi($second, 10);
+        RiwayatPoin::create([
+            'id_user' => $second->getKey(),
+            'poin' => 100,
+            'keterangan' => 'Workshop',
+            'periode_bulan' => '2026-10',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('leaderboardBulanIni', function ($leaderboard) use ($second) {
+                return $leaderboard->first()->id === $second->getKey()
+                    && (int) $leaderboard->first()->poin === 110;
+            });
+    }
+
+    private function createPresensi(User $user, int $poin): Presensi
+    {
+        return Presensi::create([
+            'id_user' => $user->getKey(),
+            'tanggal' => '2026-10-28',
+            'jam_presensi' => '08:00:00',
+            'tipe_kerja' => 'WFH',
+            'latitude_user' => 0,
+            'longitude_user' => 0,
+            'progress_hari_ini' => 'Mengerjakan tugas.',
+            'status_presensi' => 'Tepat Waktu',
+            'status_konfirmasi' => '-',
+            'point_didapat' => $poin,
+        ]);
     }
 
     private function createUser(string $email, string $role = 'user'): User
