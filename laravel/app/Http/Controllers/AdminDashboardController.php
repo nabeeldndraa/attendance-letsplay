@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LeaveRequest;
 use App\Models\Presensi;
 use App\Models\User;
 use App\Services\AdminRequestDecisionService;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 
 class AdminDashboardController extends Controller
@@ -14,7 +17,7 @@ class AdminDashboardController extends Controller
         // Hanya admin yang boleh mengakses dashboard
         abort_unless($request->user()->role === 'admin', 403);
 
-        $hariIni = now()->toDateString();
+        $hariIni = Carbon::now('Asia/Jakarta')->toDateString();
 
         $presensiHariIni = Presensi::where('tanggal', $hariIni);
 
@@ -34,7 +37,7 @@ class AdminDashboardController extends Controller
                 ->where('status_presensi', 'Terlambat')
                 ->count(),
 
-            'menunggu_konfirmasi' => (clone $presensiHariIni)
+            'menunggu_konfirmasi' => Presensi::query()
                 ->where('status_konfirmasi', 'Diajukan')
                 ->count(),
 
@@ -98,42 +101,134 @@ class AdminDashboardController extends Controller
         // Hanya admin yang boleh mengakses dashboard
         abort_unless($request->user()->role === 'admin', 403);
 
-        $hariIni = now()->toDateString();
+        $now = Carbon::now('Asia/Jakarta');
+        $hariIni = $now->toDateString();
+        $bulanPilih = $now->copy()->startOfMonth();
+        $bulanRequest = $request->query('bulan');
 
-        $presensiHariIni = Presensi::where('tanggal', $hariIni);
+        if (is_string($bulanRequest) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $bulanRequest)) {
+            $bulanPilih = Carbon::createFromFormat('!Y-m', $bulanRequest, 'Asia/Jakarta');
+
+            if ($bulanPilih->gt($now)) {
+                $bulanPilih = $now->copy()->startOfMonth();
+            }
+        }
+
+        $awalBulan = $bulanPilih->copy()->startOfMonth();
+        $akhirBulan = $bulanPilih->copy()->endOfMonth()->min($now->copy()->startOfDay());
+        $presensiHariIni = Presensi::query()->whereDate('tanggal', $hariIni);
+        $presensiBulan = Presensi::query()->whereBetween('tanggal', [
+            $awalBulan->toDateString(),
+            $akhirBulan->toDateString(),
+        ]);
 
         $statistik = [
-            'total_peserta_aktif' => User::where('role', 'user')
+            'total_peserta_aktif' => User::query()
+                ->where('role', 'user')
                 ->where('status_akun', 'aktif')
                 ->count(),
-
             'total_presensi_hari_ini' => (clone $presensiHariIni)->count(),
-
             'tepat_waktu' => (clone $presensiHariIni)
                 ->where('status_presensi', 'Tepat Waktu')
                 ->count(),
-
             'terlambat' => (clone $presensiHariIni)
-                ->where('status_presensi', 'Terlambat')
+                ->where(function ($query) {
+                    $query->whereIn('status_presensi', ['Terlambat', 'Menunggu Konfirmasi'])
+                        ->orWhere('status_konfirmasi', 'Diajukan');
+                })
                 ->count(),
-
-            'menunggu_konfirmasi' => (clone $presensiHariIni)
+            'menunggu_konfirmasi' => Presensi::query()
                 ->where('status_konfirmasi', 'Diajukan')
                 ->count(),
-
-            'wfo' => (clone $presensiHariIni)
-                ->where('tipe_kerja', 'WFO')
-                ->count(),
-
-            'wfh' => (clone $presensiHariIni)
-                ->where('tipe_kerja', 'WFH')
-                ->count(),
+            'wfo' => (clone $presensiHariIni)->where('tipe_kerja', 'WFO')->count(),
+            'wfh' => (clone $presensiHariIni)->where('tipe_kerja', 'WFH')->count(),
         ];
 
+        $jumlahPresensi = Presensi::query()->count();
         $presensiTerbaru = Presensi::with('user:id,nama,bidang_magang')
             ->orderByDesc('tanggal')
             ->orderByDesc('jam_presensi')
+            ->orderByDesc('id_presensi')
             ->limit(10)
+            ->get();
+
+        $menungguKonfirmasi = Presensi::query()
+            ->with('user:id,nama,bidang_magang')
+            ->where('status_konfirmasi', 'Diajukan')
+            ->orderByDesc('tanggal')
+            ->orderByDesc('jam_presensi')
+            ->orderByDesc('id_presensi')
+            ->get();
+
+        $presensiUntukRingkasan = (clone $presensiBulan)
+            ->get(['id_user', 'tanggal', 'status_presensi']);
+        $ringkasanBulanIni = [
+            'hadir' => $presensiUntukRingkasan
+                ->where('status_presensi', 'Tepat Waktu')
+                ->count(),
+            'terlambat' => $presensiUntukRingkasan
+                ->whereIn('status_presensi', ['Terlambat', 'Menunggu Konfirmasi'])
+                ->count(),
+            'alpha' => 0,
+        ];
+
+        $pesertaBulan = User::query()
+            ->where('role', 'user')
+            ->whereDate('tanggal_mulai', '<=', $akhirBulan->toDateString())
+            ->whereDate('tanggal_selesai', '>=', $awalBulan->toDateString())
+            ->get(['id', 'tanggal_mulai', 'tanggal_selesai']);
+        $presensiPerPeserta = $presensiUntukRingkasan->groupBy('id_user');
+        $izinDisetujuiPerPeserta = LeaveRequest::query()
+            ->where('status', 'Disetujui')
+            ->whereBetween('tanggal', [
+                $awalBulan->toDateString(),
+                $akhirBulan->toDateString(),
+            ])
+            ->get(['id_user', 'tanggal'])
+            ->groupBy('id_user');
+
+        foreach ($pesertaBulan as $peserta) {
+            $mulai = Carbon::parse($peserta->tanggal_mulai, 'Asia/Jakarta');
+            $selesai = Carbon::parse($peserta->tanggal_selesai, 'Asia/Jakarta');
+
+            if ($mulai->lt($awalBulan)) {
+                $mulai = $awalBulan->copy();
+            }
+
+            if ($selesai->gt($akhirBulan)) {
+                $selesai = $akhirBulan->copy();
+            }
+
+            if ($mulai->gt($selesai)) {
+                continue;
+            }
+
+            $presensiTanggal = $presensiPerPeserta
+                ->get($peserta->getKey(), collect())
+                ->mapWithKeys(fn ($row) => [Carbon::parse($row->tanggal)->toDateString() => true]);
+            $izinTanggal = $izinDisetujuiPerPeserta
+                ->get($peserta->getKey(), collect())
+                ->mapWithKeys(fn ($row) => [Carbon::parse($row->tanggal)->toDateString() => true]);
+
+            foreach (CarbonPeriod::create($mulai, $selesai) as $tanggal) {
+                if (
+                    $tanggal->isWeekday()
+                    && ! $presensiTanggal->has($tanggal->toDateString())
+                    && ! $izinTanggal->has($tanggal->toDateString())
+                ) {
+                    $ringkasanBulanIni['alpha']++;
+                }
+            }
+        }
+
+        $leaderboardBulanIni = (clone $presensiBulan)
+            ->join('users', 'users.id', '=', 'presensi.id_user')
+            ->where('users.role', 'user')
+            ->selectRaw('users.id, users.nama, SUM(presensi.point_didapat) as poin')
+            ->groupBy('users.id', 'users.nama')
+            ->orderByDesc('poin')
+            ->orderBy('users.nama')
+            ->limit(3)
             ->get();
 
         $daftarPeserta = User::where('role', 'user')
@@ -151,8 +246,13 @@ class AdminDashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'hariIni',
+            'bulanPilih',
             'statistik',
             'presensiTerbaru',
+            'jumlahPresensi',
+            'menungguKonfirmasi',
+            'ringkasanBulanIni',
+            'leaderboardBulanIni',
             'daftarPeserta'
         ));
     }

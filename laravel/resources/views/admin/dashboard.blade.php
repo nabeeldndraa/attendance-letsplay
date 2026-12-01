@@ -10,17 +10,9 @@
     // ---- Sapaan otomatis (WIB) ----
     $now      = \Carbon\Carbon::now('Asia/Jakarta')->locale('id');
     $greeting = $now->hour < 12 ? 'Good Morning' : ($now->hour < 17 ? 'Good Afternoon' : 'Good Evening');
-    $bulanIni = $now->translatedFormat('F Y');
-
-    // Bulan yang dipilih di Attendance Overview (query ?bulan=YYYY-MM, default bulan ini)
-    $bulanPilih = $now->copy()->startOfMonth();
-    $bulanReq   = (string) request('bulan');
-    if (preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $bulanReq)) {
-        $bulanPilih = \Carbon\Carbon::createFromFormat('!Y-m', $bulanReq, 'Asia/Jakarta')->locale('id');
-        if ($bulanPilih->gt($now)) {
-            $bulanPilih = $now->copy()->startOfMonth();
-        }
-    }
+    // Bulan untuk ringkasan sudah divalidasi controller agar filter dan data tetap sejalan.
+    $bulanPilih = $bulanPilih->locale('id');
+    $bulanIni   = $bulanPilih->translatedFormat('F Y');
     $bulanLabel = $bulanPilih->translatedFormat('F Y');
     $bulanValue = $bulanPilih->format('Y-m');
     $bulanMax   = $now->format('Y-m');
@@ -28,29 +20,15 @@
     // ---- Batas baris tabel (kalau lebih, muncul "Lihat semua") ----
     $maxBaris = 5;
 
-    // ---- Data dari controller (TIDAK diubah) ----
+    // ---- Data dari controller ----
     $presensiList  = $presensiTerbaru->take($maxBaris);
-    $presensiTotal = $presensiTerbaru->count();
-
-    /*
-     * TODO (backend): 3 data di bawah belum dikirim controller, jadi sementara DUMMY.
-     * Cukup kirim variabelnya dari controller dengan nama yang sama, otomatis terpakai:
-     *   $menungguKonfirmasi   -> koleksi pengajuan: nama (atau user->nama), status, alasan
-     *   $leaderboardBulanIni  -> daftar [nama, poin] urut dari poin tertinggi
-     *   $ringkasanBulanIni    -> ['hadir' => .., 'terlambat' => .., 'alpha' => ..]
-     */
-    $menunggu = collect($menungguKonfirmasi ?? [
-        ['nama' => 'Nama 1', 'status' => 'Terlambat', 'alasan' => 'Blablabla'],
-    ]);
+    $presensiTotal = $jumlahPresensi;
+    $menunggu = $menungguKonfirmasi;
     $menungguList = $menunggu->take($maxBaris);
 
-    $leaderboard = collect($leaderboardBulanIni ?? [
-        ['nama' => 'Nama 1', 'poin' => 300],
-        ['nama' => 'Nama 2', 'poin' => 290],
-        ['nama' => 'Nama 3', 'poin' => 285],
-    ])->take(3)->values();
+    $leaderboard = $leaderboardBulanIni->take(3)->values();
 
-    $bulan   = $ringkasanBulanIni ?? ['hadir' => 62, 'terlambat' => 23, 'alpha' => 15];
+    $bulan   = $ringkasanBulanIni;
     $totalBulan = max(array_sum($bulan), 1);
     $pct = fn ($n) => round($n / $totalBulan * 100);
     $p1  = $bulan['hadir'] / $totalBulan * 100;
@@ -59,7 +37,7 @@
     // ---- Route tujuan "Lihat semua" (aman kalau route belum ada) ----
     $urlPresensi    = \Illuminate\Support\Facades\Route::has('admin.data-presensi') ? route('admin.data-presensi') : '#';
     $urlLeaderboard = \Illuminate\Support\Facades\Route::has('admin.leaderboard')   ? route('admin.leaderboard')   : '#';
-    $urlKonfirmasi  = \Illuminate\Support\Facades\Route::has('admin.konfirmasi')    ? route('admin.konfirmasi')    : '#';
+    $urlKonfirmasi  = route('admin.notifikasi');
 
     // ---- Kartu ringkasan hari ini ----
     $kartu = [
@@ -214,15 +192,15 @@
                         <tr>
                             <th>Nama</th>
                             <th>Status</th>
-                            <th>Alasan</th>
+                            <th>Progress / keterangan</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($menungguList as $item)
                             @php
-                                $namaItem   = data_get($item, 'nama') ?? data_get($item, 'user.nama') ?? '-';
-                                $statusItem = data_get($item, 'status') ?? data_get($item, 'status_presensi') ?? '-';
-                                $alasanItem = data_get($item, 'alasan') ?? '-';
+                                $namaItem   = $item->user?->nama ?? '-';
+                                $statusItem = 'Menunggu Konfirmasi';
+                                $alasanItem = $item->progress_hari_ini ?: 'Tidak ada keterangan.';
                             @endphp
                             <tr>
                                 <td class="adm-dash-strong">{{ $namaItem }}</td>
@@ -238,10 +216,10 @@
                 </table>
             </div>
 
-            @if ($menunggu->count() > $maxBaris)
+            @if ($menunggu->isNotEmpty())
                 <footer class="adm-dash-panel-foot">
                     <a href="{{ $urlKonfirmasi }}" class="adm-dash-more">
-                        Lihat semua <svg aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                        Tinjau pengajuan <svg aria-hidden="true"><use href="#i-chevron-right"/></svg>
                     </a>
                 </footer>
             @endif
@@ -251,7 +229,7 @@
 
 
     {{-- ===== RINGKASAN BULAN INI ===== --}}
-    <h2 class="adm-dash-section-title">Ringkasan Bulan Ini</h2>
+    <h2 class="adm-dash-section-title">Ringkasan {{ $bulanIni }}</h2>
 
     <section class="adm-dash-month" id="ringkasan-bulan">
 
