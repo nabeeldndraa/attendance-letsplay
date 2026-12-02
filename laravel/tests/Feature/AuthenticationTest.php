@@ -20,6 +20,10 @@ class AuthenticationTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseHas('users', [
+            'email' => 'peserta@example.com',
+            'bidang_magang' => 'Programmer',
+        ]);
         $this->assertDatabaseHas('registration_settings', [
             'id' => 1,
         ]);
@@ -47,6 +51,17 @@ class AuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('Magang di Posisi')
             ->assertSee('Ilustrator 2D')
+            ->assertSee('Ilustrator 3D')
+            ->assertSee('Animator')
+            ->assertSee('Content Creator')
+            ->assertSee('Videografer')
+            ->assertSee('Video Editor')
+            ->assertSee('Digital Marketing')
+            ->assertSee('Public Relation')
+            ->assertSee('Game Designer')
+            ->assertSee('UI/UX Designer')
+            ->assertSee('Programmer')
+            ->assertSee('Human Resource')
             ->assertSee('Yang lain')
             ->assertSee('id="bidang_magang_select"', false)
             ->assertSee('id="bidang_magang_custom"', false);

@@ -149,7 +149,7 @@
                         </div>
                         <div class="input-wrap custom-role-wrap" id="custom_role_wrapper" style="display: {{ old('bidang_magang_select') == 'lainnya' ? 'block' : 'none' }}; margin-top: 10px;">
                             <input type="text" id="bidang_magang_custom" name="bidang_magang_custom" value="{{ old('bidang_magang_custom') }}"
-                                   placeholder="Tuliskan posisi lain" {{ old('bidang_magang_select') == 'lainnya' ? 'required' : '' }}>
+                                   placeholder="Tuliskan divisi / posisi lain" {{ old('bidang_magang_select') == 'lainnya' ? 'required' : '' }}>
                         </div>
                     </div>
 

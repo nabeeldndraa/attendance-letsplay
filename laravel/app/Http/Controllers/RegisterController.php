@@ -12,21 +12,6 @@ use Illuminate\Validation\Rules\Password;
 
 class RegisterController extends Controller
 {
-    private const BIDANG_MAGANG_OPTIONS = [
-        'Ilustrator 2D',
-        'Ilustrator 3D',
-        'Animator',
-        'Content Creator',
-        'Videografer',
-        'Video Editor',
-        'Digital Marketing',
-        'Public Relation',
-        'Game Designer',
-        'UI/UX Designer',
-        'Programmer',
-        'Human Resource',
-    ];
-
     public function showRegister()
     {
         if (! RegistrationSetting::query()->findOrFail(1)->isOpen()) {
@@ -35,7 +20,7 @@ class RegisterController extends Controller
         }
 
         return view('auth.register', [
-            'bidangMagangOptions' => self::BIDANG_MAGANG_OPTIONS,
+            'bidangMagangOptions' => config('internship.positions'),
         ]);
     }
 
@@ -52,7 +37,7 @@ class RegisterController extends Controller
             'bidang_magang_select' => [
                 'required',
                 'string',
-                Rule::in([...self::BIDANG_MAGANG_OPTIONS, 'lainnya']),
+                Rule::in([...config('internship.positions'), 'lainnya']),
             ],
             'bidang_magang_custom' => [
                 'nullable',
