@@ -158,6 +158,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/tambah-point', [AdminPointController::class, 'store'])
         ->name('tambah-point.store');
 
+    Route::view('/history-point', 'admin.history-point')->name('history-point');
+
     Route::view('/leaderboard', 'admin.leaderboard')->name('leaderboard');
     Route::get('/notifikasi', [
         AdminNotificationController::class,
