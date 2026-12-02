@@ -3,6 +3,8 @@
 // WordPress (that's how they reached this page at all), and the nonce
 // WordPress handed us via window.petgameConfig is what proves that to
 // the REST API on every request.
+import { rankLeaderboardEntries } from './leaderboardUtils.mjs';
+import { getDemoAttendanceRewards } from './demoAttendance.mjs';
 
 const MOCK_MODE = !window.petgameConfig || window.petgameConfig.apiRoot.includes('mock');
 const MOCK_STORAGE_KEY = 'petgame-dev-state-v7';
@@ -143,39 +145,40 @@ function mockRequest(path, options) {
       }
 
       if (path === 'leaderboard') {
+        const entries = [
+          { rank: 1, user_id: 7, name: 'Alya', points: 1560, is_current_user: false },
+          { rank: 2, user_id: 9, name: 'Rafi', points: 1410, is_current_user: false },
+          { rank: 3, user_id: 1, name: 'You', points: mockState.lifetime_points, is_current_user: true },
+          { rank: 4, user_id: 4, name: 'Nadia', points: 990, is_current_user: false },
+          { rank: 5, user_id: 6, name: 'Dimas', points: 840, is_current_user: false },
+          { rank: 6, user_id: 3, name: 'Mira', points: 720, is_current_user: false },
+          { rank: 7, user_id: 8, name: 'Bima', points: 640, is_current_user: false },
+          { rank: 8, user_id: 5, name: 'Tara', points: 580, is_current_user: false },
+          { rank: 9, user_id: 10, name: 'Nino', points: 540, is_current_user: false },
+          { rank: 10, user_id: 11, name: 'Salsa', points: 510, is_current_user: false },
+          { rank: 11, user_id: 12, name: 'Fahri', points: 490, is_current_user: false },
+          { rank: 12, user_id: 13, name: 'Citra', points: 470, is_current_user: false },
+          { rank: 13, user_id: 14, name: 'Bagas', points: 450, is_current_user: false },
+          { rank: 14, user_id: 15, name: 'Intan', points: 430, is_current_user: false },
+          { rank: 15, user_id: 16, name: 'Reno', points: 410, is_current_user: false },
+          { rank: 16, user_id: 17, name: 'Putri', points: 390, is_current_user: false },
+          { rank: 17, user_id: 18, name: 'Gilang', points: 370, is_current_user: false },
+          { rank: 18, user_id: 19, name: 'Laras', points: 350, is_current_user: false },
+          { rank: 19, user_id: 20, name: 'Aditya', points: 330, is_current_user: false },
+          { rank: 20, user_id: 21, name: 'Vina', points: 310, is_current_user: false },
+          { rank: 21, user_id: 31, name: 'Faris', points: 290, is_current_user: false },
+          { rank: 22, user_id: 32, name: 'Siti', points: 275, is_current_user: false },
+          { rank: 23, user_id: 33, name: 'Adit', points: 260, is_current_user: false },
+          { rank: 24, user_id: 34, name: 'Dewi', points: 245, is_current_user: false },
+          { rank: 25, user_id: 35, name: 'Raka', points: 230, is_current_user: false },
+          { rank: 26, user_id: 36, name: 'Naya', points: 215, is_current_user: false },
+          { rank: 27, user_id: 37, name: 'Arman', points: 200, is_current_user: false },
+          { rank: 28, user_id: 38, name: 'Lia', points: 185, is_current_user: false },
+          { rank: 29, user_id: 39, name: 'Budi', points: 170, is_current_user: false },
+          { rank: 30, user_id: 40, name: 'Tia', points: 155, is_current_user: false },
+        ];
         return resolve({
-          entries: [
-            { rank: 1, user_id: 7, name: 'Alya', points: 1560, is_current_user: false },
-            { rank: 2, user_id: 9, name: 'Rafi', points: 1410, is_current_user: false },
-            { rank: 3, user_id: 1, name: 'You', points: mockState.lifetime_points, is_current_user: true },
-            { rank: 4, user_id: 4, name: 'Nadia', points: 990, is_current_user: false },
-            { rank: 5, user_id: 6, name: 'Dimas', points: 840, is_current_user: false },
-            { rank: 6, user_id: 3, name: 'Mira', points: 720, is_current_user: false },
-            { rank: 7, user_id: 8, name: 'Bima', points: 640, is_current_user: false },
-            { rank: 8, user_id: 5, name: 'Tara', points: 580, is_current_user: false },
-            { rank: 9, user_id: 10, name: 'Nino', points: 540, is_current_user: false },
-            { rank: 10, user_id: 11, name: 'Salsa', points: 510, is_current_user: false },
-            { rank: 11, user_id: 12, name: 'Fahri', points: 490, is_current_user: false },
-            { rank: 12, user_id: 13, name: 'Citra', points: 470, is_current_user: false },
-            { rank: 13, user_id: 14, name: 'Bagas', points: 450, is_current_user: false },
-            { rank: 14, user_id: 15, name: 'Intan', points: 430, is_current_user: false },
-            { rank: 15, user_id: 16, name: 'Reno', points: 410, is_current_user: false },
-            { rank: 16, user_id: 17, name: 'Putri', points: 390, is_current_user: false },
-            { rank: 17, user_id: 18, name: 'Gilang', points: 370, is_current_user: false },
-            { rank: 18, user_id: 19, name: 'Laras', points: 350, is_current_user: false },
-            { rank: 19, user_id: 20, name: 'Aditya', points: 330, is_current_user: false },
-            { rank: 20, user_id: 21, name: 'Vina', points: 310, is_current_user: false },
-            { rank: 21, user_id: 31, name: 'Faris', points: 290, is_current_user: false },
-            { rank: 22, user_id: 32, name: 'Siti', points: 275, is_current_user: false },
-            { rank: 23, user_id: 33, name: 'Adit', points: 260, is_current_user: false },
-            { rank: 24, user_id: 34, name: 'Dewi', points: 245, is_current_user: false },
-            { rank: 25, user_id: 35, name: 'Raka', points: 230, is_current_user: false },
-            { rank: 26, user_id: 36, name: 'Naya', points: 215, is_current_user: false },
-            { rank: 27, user_id: 37, name: 'Arman', points: 200, is_current_user: false },
-            { rank: 28, user_id: 38, name: 'Lia', points: 185, is_current_user: false },
-            { rank: 29, user_id: 39, name: 'Budi', points: 170, is_current_user: false },
-            { rank: 30, user_id: 40, name: 'Tia', points: 155, is_current_user: false },
-          ],
+          entries: rankLeaderboardEntries(entries),
         });
       }
 
@@ -357,14 +360,13 @@ export const PetGameAPI = {
         mockState.week_key = getLocalWeekKey();
         mockState.weekly_steps = 0;
       }
-      const points = Math.max(0, Number(checkin.points_awarded) || 0);
-      mockState.lifetime_points += points;
-      mockState.attendance_points += points;
+      const { attendancePoints, lpPoints } = getDemoAttendanceRewards(checkin);
+      mockState.lifetime_points += lpPoints;
+      mockState.attendance_points += attendancePoints;
       if (checkin.attendance_type !== 'leave') {
         mockState.weekly_steps = Math.min(6, Number(mockState.weekly_steps ?? mockWeeklySteps) + 1);
       }
-      mockState.today_checkin = checkin;
-      mockState.today_checkin = { ...checkin, lp_points_awarded: lpReward };
+      mockState.today_checkin = { ...checkin, lp_points_awarded: lpPoints };
       persistMockState();
     }
     return {
