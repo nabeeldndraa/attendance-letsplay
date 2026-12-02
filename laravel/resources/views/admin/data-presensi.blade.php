@@ -110,6 +110,13 @@
                 <h1>Data Presensi</h1>
                 <p>Kelola dan pantau seluruh riwayat kehadiran peserta magang Let's Play Indonesia.</p>
             </div>
+
+            @if (\Illuminate\Support\Facades\Route::has('admin.history-point'))
+                <a href="{{ route('admin.history-point') }}" class="adm-pres-btn adm-pres-btn--primary">
+                    <svg class="adm-pres-ico" aria-hidden="true"><use href="#i-history"/></svg>
+                    History Point
+                </a>
+            @endif
         </div>
 
 
