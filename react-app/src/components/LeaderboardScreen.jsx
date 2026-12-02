@@ -8,10 +8,20 @@ import AnimatedNumber from './AnimatedNumber';
 import { playSoundCue } from '../sound';
 import { COSMETIC_CATALOG } from '../cosmetics/catalog';
 import { AVATAR_COSMETIC_CATALOG } from '../cosmetics/avatarCatalog';
+import { getLeaderboardEarnedPoints } from '../leaderboardUtils.mjs';
 
 const AVATAR_RENDER_CATALOG = [...COSMETIC_CATALOG, ...AVATAR_COSMETIC_CATALOG];
 const DEFAULT_AVATAR_PARTS = { body: 'cream', outfit: 'none', eyes: 'round', hair: 'none', accessory: 'none', baseColor: '#FEFEFE', hairColor: '#394347' };
 const DEFAULT_AVATAR_COSMETICS = { Clothes: 'avatar-clothes-1', Eyes: 'avatar-eyes-1', Hair: 'avatar-hair-1' };
+
+function getPlayerAvatarUrl(entry) {
+  const value = entry?.avatar_url || entry?.profile_photo_url || entry?.avatar || entry?.photo_url;
+  return typeof value === 'string' && value.trim() ? value : null;
+}
+
+function getPlayerInitials(name) {
+  return String(name || '?').trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('') || '?';
+}
 
 export default function LeaderboardScreen({ soundEnabled = true }) {
   const [entries, setEntries] = useState([]);
@@ -98,7 +108,7 @@ export default function LeaderboardScreen({ soundEnabled = true }) {
     };
   }, []);
 
-  useLiveRefresh(loadLeaderboard, 30000);
+  useLiveRefresh(loadLeaderboard, 10000);
 
   const topThree = [2, 1, 3]
     .map((rank) => entries.find((entry) => entry.rank === rank))
@@ -162,18 +172,16 @@ export default function LeaderboardScreen({ soundEnabled = true }) {
                   className={`petgame-podium-player podium-${entry.rank}${entry.is_current_user ? ' is-you' : ''}${rankMovements[entry.user_id] ? ` ${rankMovements[entry.user_id]}` : ''}`}
                   key={entry.user_id}
                 >
-                  {entry.rank === 1 && (
-                    <span className="petgame-podium-medal"><Icon name="rank" size={16} /></span>
-                  )}
-                  <div className={`petgame-player-avatar${entry.is_current_user ? ' is-custom-avatar' : ''}`} aria-hidden="true">
+                  {entry.rank === 1 && <span className="petgame-podium-leader-highlight">TOP PLAYER</span>}
+                  <div className={`petgame-player-avatar${entry.is_current_user ? ' is-custom-avatar' : ''}`} aria-label={`${entry.name} profile picture`}>
                     {entry.is_current_user ? (
                       <AvatarArtwork mood="neutral" parts={currentAvatarParts} cosmetics={currentAvatarCosmetics} cosmeticItems={AVATAR_RENDER_CATALOG} />
-                    ) : getGameAsset('leaderboardPlayerAvatar') ? (
-                      <img src={getGameAsset('leaderboardPlayerAvatar')} alt="" />
-                    ) : <Icon name="rank" size={19} />}
+                    ) : getPlayerAvatarUrl(entry) ? (
+                      <img src={getPlayerAvatarUrl(entry)} alt="" />
+                    ) : <span className="petgame-avatar-initials">{getPlayerInitials(entry.name)}</span>}
                   </div>
                   <strong>{entry.name}</strong>
-                  <span><AnimatedNumber value={entry.points} /> pts</span>
+                  <span><AnimatedNumber value={getLeaderboardEarnedPoints(entry)} /> pts</span>
                   <div className="petgame-podium-block">{entry.rank}</div>
                 </div>
               ))}
@@ -197,15 +205,18 @@ export default function LeaderboardScreen({ soundEnabled = true }) {
                     <span className={`petgame-rank-player-icon${entry.is_current_user ? ' is-custom-avatar' : ''}`}>
                       {entry.is_current_user ? (
                         <AvatarArtwork mood="neutral" parts={currentAvatarParts} cosmetics={currentAvatarCosmetics} cosmeticItems={AVATAR_RENDER_CATALOG} />
-                      ) : getGameAsset('leaderboardPlayerAvatar') ? (
-                        <img src={getGameAsset('leaderboardPlayerAvatar')} alt="" />
+                      ) : getPlayerAvatarUrl(entry) ? (
+                        <img src={getPlayerAvatarUrl(entry)} alt="" />
                       ) : (
-                        <Icon name="rank" size={16} />
+                        <span className="petgame-avatar-initials">{getPlayerInitials(entry.name)}</span>
                       )}
                     </span>
                     <strong>{entry.name}</strong>
                   </span>
-                  <span className="petgame-rank-points"><AnimatedNumber value={entry.earned_points ?? entry.points} /> <small>earned</small><small className="petgame-rank-balance">{Number(entry.available_lp ?? 0).toLocaleString()} LP available</small></span>
+                  <span className="petgame-rank-points">
+                    <AnimatedNumber value={getLeaderboardEarnedPoints(entry)} /> <small>earned</small>
+                    {entry.available_lp != null && <small className="petgame-rank-balance">{Number(entry.available_lp).toLocaleString()} LP available</small>}
+                  </span>
                 </li>
               ))}
             </ol>

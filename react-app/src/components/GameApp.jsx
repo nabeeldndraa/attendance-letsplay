@@ -9,6 +9,8 @@ import PointsTransition from './PointsTransition';
 import { getGameAsset, getGameThemeStyle } from '../assets';
 import { playSoundCue, readSoundPreference, setBackgroundMusicEnabled } from '../sound';
 import useLiveRefresh from '../hooks/useLiveRefresh';
+import usePetSounds from '../hooks/usePetSounds';
+import useGamepadControls from '../hooks/useGamepadControls';
 
 const NAVIGATION = [
   { id: 'board', label: 'Board', icon: 'board' },
@@ -51,6 +53,7 @@ function getDemoAttendance() {
 }
 
 export default function GameApp() {
+  useGamepadControls();
   const [activeView, setActiveView] = useState('board');
   const [summary, setSummary] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
@@ -64,7 +67,8 @@ export default function GameApp() {
   const [locationIntroReplayKey, setLocationIntroReplayKey] = useState(0);
   const [locationIntroSoundStarted, setLocationIntroSoundStarted] = useState(false);
   const [locationIntroTribute, setLocationIntroTribute] = useState(getDailyIntroVariant);
-  const [soundEnabled, setSoundEnabled] = useState(readSoundPreference);
+  const [soundEnabled, setSoundEnabled] = useState(() => readSoundPreference() && window.localStorage.getItem('pet_sfx_muted') !== 'true');
+  const petSounds = usePetSounds();
   const attendanceReturnRef = useRef(
     new URL(window.location.href).searchParams.get('petgame_return') === 'attendance',
   );
@@ -217,6 +221,8 @@ export default function GameApp() {
     };
     window.localStorage.setItem(`petgame-demo-attendance-v7:${getLocalDateKey()}`, JSON.stringify(demo));
     setDemoAttendance(demo);
+    if (checkin.attendance_type !== 'leave') petSounds.clockIn(soundEnabled);
+    if (checkin.streak_count > 0 && checkin.streak_count % 7 === 0) petSounds.levelUp(soundEnabled);
     setShowTransition(true);
   }
 
@@ -227,9 +233,10 @@ export default function GameApp() {
   }, []);
 
   function toggleSound() {
-    const nextEnabled = !soundEnabled;
+    const nextEnabled = !(soundEnabled && !petSounds.isMuted);
     window.localStorage.setItem('petgame-sound', nextEnabled ? 'on' : 'off');
     setSoundEnabled(nextEnabled);
+    petSounds.setMuted(!nextEnabled);
     setBackgroundMusicEnabled(nextEnabled);
     playSoundCue('toggle', nextEnabled);
   }
@@ -266,12 +273,12 @@ export default function GameApp() {
           <button
             className="petgame-sound-toggle"
             type="button"
-            aria-label={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
-            aria-pressed={soundEnabled}
-            title={soundEnabled ? 'Sound on' : 'Sound off'}
+            aria-label={soundEnabled && !petSounds.isMuted ? 'Turn sound off' : 'Turn sound on'}
+            aria-pressed={soundEnabled && !petSounds.isMuted}
+            title={soundEnabled && !petSounds.isMuted ? 'Sound on' : 'Sound off'}
             onClick={toggleSound}
           >
-            <Icon name={soundEnabled ? 'sound' : 'mute'} size={17} />
+            <Icon name={soundEnabled && !petSounds.isMuted ? 'sound' : 'mute'} size={17} />
           </button>
           <button
             className="petgame-account-avatar"
@@ -305,9 +312,10 @@ export default function GameApp() {
             onShowTransition={openAttendanceTransition}
             onDemoAttendance={recordDemoAttendance}
             attendanceReturnPending={attendanceReturnPending}
+            petSounds={petSounds}
           />
         ) : activeView === 'pet' ? (
-          <PetScreen soundEnabled={soundEnabled} />
+          <PetScreen soundEnabled={soundEnabled} petSounds={petSounds} />
         ) : (
           <LeaderboardScreen soundEnabled={soundEnabled} />
         )}
