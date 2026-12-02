@@ -10,9 +10,8 @@
     /*
      * TODO (samakan dengan route backend):
      *  - nama route simpan : admin.data-user.store   (method POST)
-     * Nama field mengikuti AdminUserController@store:
-     *  nama, email, no_wa, asal_instansi, bidang_magang, tanggal_mulai, tanggal_selesai,
-     *  password, password_confirmation
+     * Posisi dipilih lewat bidang_magang_select; nilai "Yang lain" dikirim lewat
+     * bidang_magang_custom dan dipetakan backend ke kolom bidang_magang.
      * Role ("user") dan status akun ("aktif") diisi otomatis oleh backend.
      */
     $routeStore = 'admin.data-user.store';
@@ -40,17 +39,8 @@
 
     $nilaiMulai   = old('tanggal_mulai');
     $nilaiSelesai = old('tanggal_selesai');
-    $nilaiBidang  = old('bidang_magang');
-
-    /*
-     * Saran pilihan Divisi / Posisi Magang diambil dari data peserta.
-     * Kalau controller mengirim $daftarBidang, otomatis dipakai.
-     * Pengguna tetap bisa mengetik nilai lain.
-     */
-    $opsiBidang = collect($daftarBidang ?? \App\Models\User::where('role', 'user')
-            ->whereNotNull('bidang_magang')->where('bidang_magang', '!=', '')
-            ->distinct()->pluck('bidang_magang'))
-        ->filter()->unique()->sort()->values();
+    $nilaiPosisi = old('bidang_magang_select');
+    $nilaiPosisiCustom = old('bidang_magang_custom');
 @endphp
 
 {{-- Ikon khusus halaman ini (prefix p-admadd-) --}}
@@ -167,29 +157,30 @@
                 @error('asal_instansi') <p class="adm-add-error">{{ $message }}</p> @enderror
             </div>
 
-            {{-- Divisi / Posisi Magang (pilih dari daftar atau ketik sendiri) --}}
+            {{-- Divisi / Posisi Magang --}}
             <div class="adm-add-field">
-                <label for="bidang_magang">Divisi / Posisi Magang <i>*</i></label>
+                <label for="bidang_magang_select">Divisi / Posisi Magang <i>*</i></label>
+                <select id="bidang_magang_select" name="bidang_magang_select" required
+                        data-position-select
+                        class="adm-add-input @error('bidang_magang_select') has-error @enderror">
+                    <option value="">Pilih divisi / posisi</option>
+                    @foreach (config('internship.positions') as $position)
+                        <option value="{{ $position }}" @selected($nilaiPosisi === $position)>{{ $position }}</option>
+                    @endforeach
+                    <option value="lainnya" @selected($nilaiPosisi === 'lainnya')>Yang lain</option>
+                </select>
+                @error('bidang_magang_select') <p class="adm-add-error">{{ $message }}</p> @enderror
 
-                <div class="adm-add-combo" data-combo>
-                    <input type="text" id="bidang_magang" name="bidang_magang" required autocomplete="off"
-                           role="combobox" aria-expanded="false" aria-controls="adm-add-bidang-list"
-                           placeholder="Pilih atau ketik posisi"
-                           class="adm-add-input adm-add-combo-input @error('bidang_magang') has-error @enderror"
-                           value="{{ $nilaiBidang }}">
-
-                    <button type="button" class="adm-add-combo-toggle" aria-label="Tampilkan pilihan">
-                        <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
-                    </button>
-
-                    <ul class="adm-add-combo-list" id="adm-add-bidang-list" role="listbox" hidden>
-                        @foreach ($opsiBidang as $opsi)
-                            <li><button type="button" role="option" data-value="{{ $opsi }}" class="adm-add-option">{{ $opsi }}</button></li>
-                        @endforeach
-                        <li class="adm-add-combo-empty" hidden>Tidak ada pilihan yang cocok. Nilai yang kamu ketik akan dipakai.</li>
-                    </ul>
+                <div class="adm-add-position-custom" data-position-custom-wrap
+                     style="display: {{ $nilaiPosisi === 'lainnya' ? 'block' : 'none' }}; margin-top: 10px;">
+                    <input type="text" id="bidang_magang_custom" name="bidang_magang_custom"
+                           value="{{ $nilaiPosisiCustom }}" maxlength="255"
+                           placeholder="Tuliskan divisi / posisi yang diinginkan"
+                           data-position-custom
+                           class="adm-add-input @error('bidang_magang_custom') has-error @enderror"
+                           @required($nilaiPosisi === 'lainnya')>
+                    @error('bidang_magang_custom') <p class="adm-add-error">{{ $message }}</p> @enderror
                 </div>
-                @error('bidang_magang') <p class="adm-add-error">{{ $message }}</p> @enderror
             </div>
 
             {{-- Tanggal masuk & selesai --}}

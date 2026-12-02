@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\AdminNotificationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
@@ -23,21 +24,42 @@ class AdminUserController extends Controller
     {
         $this->pastikanAdmin();
 
-        $keyword = $request->input('search');
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'instansi' => ['nullable', 'string', 'max:255'],
+            'bidang' => ['nullable', 'string', 'max:255'],
+            'periode' => ['nullable', 'date_format:Y-m'],
+        ]);
 
         $users = User::query()
             ->where('role', 'user')
-            ->when($keyword, function ($query, $keyword) {
+            ->when(trim($filters['search'] ?? ''), function ($query, $keyword) {
                 $query->where(function ($subQuery) use ($keyword) {
                     $subQuery->where('nama', 'like', "%{$keyword}%")
                         ->orWhere('email', 'like', "%{$keyword}%")
+                        ->orWhere('no_wa', 'like', "%{$keyword}%")
                         ->orWhere('asal_instansi', 'like', "%{$keyword}%")
                         ->orWhere('bidang_magang', 'like', "%{$keyword}%");
                 });
             })
+            ->when($filters['instansi'] ?? null, function ($query, $instansi) {
+                $query->where('asal_instansi', $instansi);
+            })
+            ->when($filters['bidang'] ?? null, function ($query, $bidang) {
+                $query->where('bidang_magang', $bidang);
+            })
+            ->when($filters['periode'] ?? null, function ($query, $periode) {
+                $bulanMulai = Carbon::createFromFormat('!Y-m', $periode);
+                $bulanSelesai = $bulanMulai->copy()->endOfMonth();
+
+                $query->whereDate('tanggal_mulai', '<=', $bulanSelesai)
+                    ->whereDate('tanggal_selesai', '>=', $bulanMulai);
+            })
             ->orderBy('nama')
             ->paginate(10)
             ->withQueryString();
+
+        $keyword = trim($filters['search'] ?? '');
 
         return view('admin.data-user', compact('users', 'keyword'));
     }
@@ -56,7 +78,17 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'asal_instansi' => ['required', 'string', 'max:255'],
-            'bidang_magang' => ['required', 'string', 'max:255'],
+            'bidang_magang_select' => [
+                'required',
+                'string',
+                Rule::in([...config('internship.positions'), 'lainnya']),
+            ],
+            'bidang_magang_custom' => [
+                'nullable',
+                'required_if:bidang_magang_select,lainnya',
+                'string',
+                'max:255',
+            ],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => [
                 'required',
@@ -67,6 +99,11 @@ class AdminUserController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
+
+        $validated['bidang_magang'] = $validated['bidang_magang_select'] === 'lainnya'
+            ? trim($validated['bidang_magang_custom'])
+            : $validated['bidang_magang_select'];
+        unset($validated['bidang_magang_select'], $validated['bidang_magang_custom']);
 
         $validated['role'] = 'user';
         $validated['status_akun'] = 'aktif';
@@ -97,7 +134,17 @@ class AdminUserController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'asal_instansi' => ['required', 'string', 'max:255'],
-            'bidang_magang' => ['required', 'string', 'max:255'],
+            'bidang_magang_select' => [
+                'required',
+                'string',
+                Rule::in([...config('internship.positions'), 'lainnya']),
+            ],
+            'bidang_magang_custom' => [
+                'nullable',
+                'required_if:bidang_magang_select,lainnya',
+                'string',
+                'max:255',
+            ],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => [
                 'required',
@@ -113,6 +160,11 @@ class AdminUserController extends Controller
             ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
+
+        $validated['bidang_magang'] = $validated['bidang_magang_select'] === 'lainnya'
+            ? trim($validated['bidang_magang_custom'])
+            : $validated['bidang_magang_select'];
+        unset($validated['bidang_magang_select'], $validated['bidang_magang_custom']);
 
         if (empty($validated['password'])) {
             unset($validated['password']);

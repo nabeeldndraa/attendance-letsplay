@@ -1,7 +1,7 @@
 /**
  * Halaman Edit User (admin)
  * 1) Kalender kustom (tanggal masuk & selesai) dengan tampilan hari dan tampilan bulan/tahun.
- * 2) Combo "Divisi / Posisi Magang": pilih dari daftar atau ketik sendiri.
+ * 2) Dropdown posisi magang dengan input khusus untuk pilihan "Yang lain".
  * 3) Label toggle Status Akun (Aktif / Nonaktif).
  * 4) Pop-up konfirmasi: sebelum simpan, dan saat meninggalkan halaman dengan perubahan yang belum disimpan.
  *
@@ -273,96 +273,22 @@
     });
 
     /* =====================================================
-       2) COMBO DIVISI / POSISI MAGANG
+       2) POSISI MAGANG + INPUT PILIHAN "YANG LAIN"
        ===================================================== */
-    document.querySelectorAll("[data-combo]").forEach((wrap) => {
-        const input = wrap.querySelector(".adm-edit-combo-input");
-        const toggle = wrap.querySelector(".adm-edit-combo-toggle");
-        const list = wrap.querySelector(".adm-edit-combo-list");
-        const empty = wrap.querySelector(".adm-edit-combo-empty");
-        const options = Array.from(list.querySelectorAll(".adm-edit-option"));
+    document.querySelectorAll("[data-position-select]").forEach((select) => {
+        const field = select.closest(".adm-edit-field");
+        const customWrap = field.querySelector("[data-position-custom-wrap]");
+        const customInput = customWrap.querySelector("[data-position-custom]");
 
-        function filter(showAll) {
-            const q = showAll ? "" : input.value.trim().toLowerCase();
-            let visible = 0;
-
-            options.forEach((opt) => {
-                const match = !q || opt.dataset.value.toLowerCase().includes(q);
-                opt.parentElement.hidden = !match;
-                opt.classList.toggle(
-                    "is-selected",
-                    opt.dataset.value === input.value,
-                );
-                if (match) visible += 1;
-            });
-
-            empty.hidden = visible > 0;
+        function syncCustomField() {
+            const isOther = select.value === "lainnya";
+            customWrap.style.display = isOther ? "block" : "none";
+            customInput.required = isOther;
+            if (!isOther) customInput.value = "";
         }
 
-        function open(showAll) {
-            closeAll(wrap);
-            filter(showAll);
-            list.hidden = false;
-            wrap.classList.add("is-open");
-            input.setAttribute("aria-expanded", "true");
-        }
-
-        function close() {
-            list.hidden = true;
-            wrap.classList.remove("is-open");
-            input.setAttribute("aria-expanded", "false");
-        }
-
-        closers.push({ wrap, close });
-
-        toggle.addEventListener("click", () => {
-            if (list.hidden) {
-                open(true);
-                input.focus();
-            } else {
-                close();
-            }
-        });
-
-        input.addEventListener("focus", () => open(true));
-        input.addEventListener("input", () => open(false));
-
-        input.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowDown") {
-                e.preventDefault();
-                if (list.hidden) open(true);
-                const first = options.find((o) => !o.parentElement.hidden);
-                if (first) first.focus();
-            } else if (e.key === "Enter" && !list.hidden) {
-                e.preventDefault(); // Enter tidak mengirim form saat daftar terbuka
-                close();
-            }
-        });
-
-        list.addEventListener("keydown", (e) => {
-            const visible = options.filter((o) => !o.parentElement.hidden);
-            const i = visible.indexOf(document.activeElement);
-
-            if (e.key === "ArrowDown" && i < visible.length - 1) {
-                e.preventDefault();
-                visible[i + 1].focus();
-            } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                if (i > 0) visible[i - 1].focus();
-                else input.focus();
-            } else if (e.key === "Escape") {
-                close();
-                input.focus();
-            }
-        });
-
-        options.forEach((opt) => {
-            opt.addEventListener("click", () => {
-                input.value = opt.dataset.value;
-                close();
-                input.focus();
-            });
-        });
+        select.addEventListener("change", syncCustomField);
+        syncCustomField();
     });
 
     /* =====================================================

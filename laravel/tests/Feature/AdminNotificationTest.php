@@ -242,7 +242,8 @@ class AdminNotificationTest extends TestCase
             ->post(route('admin.data-user.store'), [
                 'nama' => 'Peserta Baru',
                 'asal_instansi' => 'Universitas Contoh',
-                'bidang_magang' => 'Backend Developer',
+                'bidang_magang_select' => 'lainnya',
+                'bidang_magang_custom' => 'Backend Developer',
                 'tanggal_mulai' => '2026-10-26',
                 'tanggal_selesai' => '2026-10-30',
                 'no_wa' => '081234567890',
@@ -256,6 +257,51 @@ class AdminNotificationTest extends TestCase
             'id_admin' => $admin->getKey(),
             'kategori' => 'akun',
             'judul' => 'Akun Intern Baru',
+        ]);
+        $this->assertDatabaseHas('users', [
+            'email' => 'peserta-baru@example.com',
+            'bidang_magang' => 'Backend Developer',
+        ]);
+    }
+
+    public function test_admin_edit_form_uses_the_fixed_options_and_preserves_a_custom_position(): void
+    {
+        $admin = $this->createUser('admin@example.com', 'admin');
+        $participant = $this->createUser('peserta@example.com');
+
+        $this->actingAs($admin)
+            ->get(route('admin.data-user.create'))
+            ->assertOk()
+            ->assertSee('Ilustrator 2D')
+            ->assertSee('Human Resource')
+            ->assertSee('Yang lain')
+            ->assertSee('id="bidang_magang_custom"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.data-user.edit', $participant->getKey()))
+            ->assertOk()
+            ->assertSee('Ilustrator 2D')
+            ->assertSee('Human Resource')
+            ->assertSee('Yang lain')
+            ->assertSee('value="lainnya" selected', false)
+            ->assertSee('value="Backend Developer"', false);
+
+        $this->actingAs($admin)
+            ->put(route('admin.data-user.update', $participant->getKey()), [
+                'nama' => $participant->nama,
+                'asal_instansi' => $participant->asal_instansi,
+                'bidang_magang_select' => 'lainnya',
+                'bidang_magang_custom' => 'Game Tester',
+                'tanggal_mulai' => '2026-10-26',
+                'tanggal_selesai' => '2026-10-30',
+                'no_wa' => $participant->no_wa,
+                'email' => $participant->email,
+            ])
+            ->assertRedirect(route('admin.data-user'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $participant->getKey(),
+            'bidang_magang' => 'Game Tester',
         ]);
     }
 
