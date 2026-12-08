@@ -13,13 +13,50 @@ const DEFAULT_PARTS = {
   accessory: 'none',
 };
 
+const SPECIAL_LAYER_ORDER = [
+  'pet-clothes-special-1',
+  'pet-corak-special-1',
+  'pet-hats-special-1',
+  'pet-eyes-special-1',
+  'pet-accessories-special-1',
+];
+
+const COMMON_LAYER_ORDER = ['back', 'body', 'pattern', 'outfit', 'eyes-back', 'eyes', 'hair', 'headwear', 'accessory', 'front'];
+
+function getPetCosmeticLayerOrder(item) {
+  const specialLayer = SPECIAL_LAYER_ORDER.indexOf(item.id);
+  if (specialLayer !== -1) return COMMON_LAYER_ORDER.length + specialLayer;
+
+  const slot = item.id === 'pet-accessories-5' ? 'eyes-back' : getCosmeticSlot(item, 'pet');
+  return COMMON_LAYER_ORDER.indexOf(slot);
+}
+
 function CosmeticLayers({ cosmetics, cosmeticItems, slot }) {
   return getEquippedCosmeticItems(cosmetics, cosmeticItems, 'pet')
-    .filter((item) => (item.id === 'pet-accessories-5' ? slot === 'back' : getCosmeticSlot(item, 'pet') === slot))
+    .filter((item) => !SPECIAL_LAYER_ORDER.includes(item.id))
+    .filter((item) => (item.id === 'pet-accessories-5' ? slot === 'eyes-back' : getCosmeticSlot(item, 'pet') === slot))
     .map((item) => (
       <image
         key={item.id}
         className={`petgame-cosmetic-svg-layer cosmetic-slot-${slot}`}
+        href={getCosmeticAssetUrl(item)}
+        x="0" y="0" width="180" height="180"
+        preserveAspectRatio="xMidYMid meet"
+      />
+    ));
+}
+
+function SpecialCosmeticLayers({ cosmetics, cosmeticItems }) {
+  const equippedItems = getEquippedCosmeticItems(cosmetics, cosmeticItems, 'pet');
+  const equippedById = new Map(equippedItems.map((item) => [item.id, item]));
+
+  return SPECIAL_LAYER_ORDER
+    .map((id) => equippedById.get(id))
+    .filter(Boolean)
+    .map((item) => (
+      <image
+        key={item.id}
+        className="petgame-cosmetic-svg-layer cosmetic-tier-special"
         href={getCosmeticAssetUrl(item)}
         x="0" y="0" width="180" height="180"
         preserveAspectRatio="xMidYMid meet"
@@ -58,7 +95,7 @@ export default function PetArtwork({ mood = 'neutral', parts = {}, cosmetics = {
           <img className="petgame-custom-artwork-asset" src={customArtwork} alt={`${mood} pet`} />
           <svg className="petgame-artwork-cosmetic-overlay" viewBox="0 0 180 180" aria-hidden="true">
             {getEquippedCosmeticItems(cosmetics, cosmeticItems, 'pet')
-              .sort((a, b) => ['back', 'body', 'pattern', 'outfit', 'eyes', 'hair', 'headwear', 'accessory', 'front'].indexOf(getCosmeticSlot(a, 'pet')) - ['back', 'body', 'pattern', 'outfit', 'eyes', 'hair', 'headwear', 'accessory', 'front'].indexOf(getCosmeticSlot(b, 'pet')) )
+              .sort((a, b) => getPetCosmeticLayerOrder(a) - getPetCosmeticLayerOrder(b))
               .map((item) => <image key={item.id} href={getCosmeticAssetUrl(item)} x="0" y="0" width="180" height="180" preserveAspectRatio="xMidYMid meet" />)}
           </svg>
         </>
@@ -91,6 +128,7 @@ export default function PetArtwork({ mood = 'neutral', parts = {}, cosmetics = {
         {petBaseAsset && <image className="petgame-pet-base-lineart" href={petBaseAsset} x="0" y="0" width="180" height="180" preserveAspectRatio="xMidYMid meet" />}
         <CosmeticLayers cosmetics={cosmetics} cosmeticItems={cosmeticItems} slot="body" />
         <CosmeticLayers cosmetics={cosmetics} cosmeticItems={cosmeticItems} slot="pattern" />
+        <CosmeticLayers cosmetics={cosmetics} cosmeticItems={cosmeticItems} slot="eyes-back" />
 
         {!bodyAsset && (
           <g className={`petgame-avatar-layer petgame-avatar-body body-${avatar.body}`}>
@@ -187,6 +225,7 @@ export default function PetArtwork({ mood = 'neutral', parts = {}, cosmetics = {
         )}
         <CosmeticLayers cosmetics={cosmetics} cosmeticItems={cosmeticItems} slot="accessory" />
         <CosmeticLayers cosmetics={cosmetics} cosmeticItems={cosmeticItems} slot="front" />
+        <SpecialCosmeticLayers cosmetics={cosmetics} cosmeticItems={cosmeticItems} />
       </svg>
       )}
     </div>

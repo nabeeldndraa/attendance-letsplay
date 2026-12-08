@@ -723,7 +723,7 @@ export default function PetScreen({ soundEnabled = true, petSounds }) {
               {activeTab === 'shop' ? (
                 <>
                   <p className="petgame-center-hint">A little something for your buddy</p>
-                  <div className="petgame-shop-grid" aria-label="Shop items coming soon">
+                  <div className="petgame-shop-grid" aria-label="Pet cosmetics">
                     {SHOP_CATEGORIES.map((category) => (
                       <section className="petgame-goodie-section petgame-shop-section" key={category} aria-labelledby={`shop-category-${category}`}>
                         <div className="petgame-goodie-section-heading">
@@ -743,7 +743,7 @@ export default function PetScreen({ soundEnabled = true, petSounds }) {
                       </section>
                     ))}
                   </div>
-                  <p className="petgame-coming-soon">Cosmetics and rewards are being prepared.</p>
+                  <p className="petgame-coming-soon">Choose a cosmetic to preview it.</p>
                 </>
               ) : (
                 <div className="petgame-goodie-sections">

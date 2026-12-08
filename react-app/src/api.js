@@ -57,6 +57,20 @@ const MOCK_DEFAULT_STATE = {
 // endpoints return (see includes/class-petgame-rest-api.php).
 let mockState = MOCK_MODE ? loadMockState() : { ...MOCK_DEFAULT_STATE };
 const mockWeeklySteps = 3;
+const MOCK_INTERNSHIP_ROLES = [
+  { division: 'Illustrator', subcategory: '2D Illustrator' },
+  { division: 'Illustrator', subcategory: '3D Illustrator' },
+  { division: 'Illustrator', subcategory: 'Animator' },
+  { division: 'Game Developer', subcategory: 'Programmer' },
+  { division: 'Game Developer', subcategory: 'Game Designer' },
+  { division: 'Game Developer', subcategory: 'UI/UX Designer' },
+  { division: 'Content Creator', subcategory: 'Content Creator' },
+  { division: 'Content Creator', subcategory: 'Videographer' },
+  { division: 'Content Creator', subcategory: 'Video Editor' },
+  { division: 'Brand & People', subcategory: 'Digital Marketing' },
+  { division: 'Brand & People', subcategory: 'Public Relation' },
+  { division: 'Brand & People', subcategory: 'Human Resource' },
+];
 function loadMockState() {
   const stored = window.localStorage.getItem(MOCK_STORAGE_KEY);
   if (!stored) return { ...MOCK_DEFAULT_STATE };
@@ -177,6 +191,18 @@ function mockRequest(path, options) {
           { rank: 29, user_id: 39, name: 'Budi', points: 170, is_current_user: false },
           { rank: 30, user_id: 40, name: 'Tia', points: 155, is_current_user: false },
         ];
+        entries.forEach((entry, index) => {
+          const internshipRole = MOCK_INTERNSHIP_ROLES[index % MOCK_INTERNSHIP_ROLES.length];
+          entry.division = internshipRole.division;
+          entry.subcategory = internshipRole.subcategory;
+          entry.attendance_points = entry.is_current_user
+            ? mockState.attendance_points
+            : Math.max(120, 520 - index * 14);
+          entry.on_time_count = entry.is_current_user ? 21 : Math.max(5, 28 - index);
+          entry.late_count = entry.is_current_user ? 2 : index % 4;
+          entry.permission_count = entry.is_current_user ? 1 : (index + 1) % 3;
+          entry.absent_count = entry.is_current_user ? 0 : index % 2;
+        });
         return resolve({
           entries: rankLeaderboardEntries(entries),
         });
