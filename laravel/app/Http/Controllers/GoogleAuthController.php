@@ -52,9 +52,18 @@ class GoogleAuthController extends Controller
                 ->with('error', 'Email Google belum terdaftar. Silakan hubungi administrator.');
         }
 
-        if ($user->status_akun !== 'aktif') {
+        if ($user->status_pendaftaran === 'Diajukan') {
             return redirect()->route('login')
-                ->with('error', 'Akun tidak aktif.');
+                ->with('error', 'Pendaftaran akun sedang menunggu persetujuan admin.');
+        }
+
+        if ($user->status_akun !== 'aktif') {
+            $message = $user->status_pendaftaran === 'Ditolak'
+                ? 'Pendaftaran akun ditolak. Silakan hubungi administrator.'
+                : 'Akun tidak aktif.';
+
+            return redirect()->route('login')
+                ->with('error', $message);
         }
 
         Auth::login($user, true);

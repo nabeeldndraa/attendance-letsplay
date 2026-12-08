@@ -82,7 +82,7 @@ class PresensiController extends Controller
             $point = 5;
         }
 
-        $statusKonfirmasi = $status === 'Terlambat' && $jam->hour < 12
+        $statusKonfirmasi = $status === 'Terlambat'
             ? 'Diajukan'
             : '-';
 

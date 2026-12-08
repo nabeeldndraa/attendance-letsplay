@@ -107,6 +107,7 @@ class AdminUserController extends Controller
 
         $validated['role'] = 'user';
         $validated['status_akun'] = 'aktif';
+        $validated['status_pendaftaran'] = 'Disetujui';
 
         $user = User::create($validated);
         $adminNotifications->notifyNewAccount($user, 'berhasil ditambahkan');
@@ -183,6 +184,12 @@ class AdminUserController extends Controller
 
         $user = User::where('role', 'user')->findOrFail($id);
 
+        if ($user->status_pendaftaran === 'Diajukan') {
+            return redirect()
+                ->route('admin.data-user')
+                ->with('error', 'Akun yang menunggu persetujuan harus diproses melalui notifikasi admin.');
+        }
+
         $user->status_akun = $user->status_akun === 'aktif'
             ? 'nonaktif'
             : 'aktif';
@@ -193,7 +200,7 @@ class AdminUserController extends Controller
             ->route('admin.data-user')
             ->with(
                 'success',
-                'Status akun berhasil diubah menjadi ' . $user->status_akun . '.'
+                'Status akun berhasil diubah menjadi '.$user->status_akun.'.'
             );
     }
 }

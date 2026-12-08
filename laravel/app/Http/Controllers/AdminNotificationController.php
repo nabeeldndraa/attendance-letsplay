@@ -120,6 +120,12 @@ class AdminNotificationController extends Controller
                     $decision,
                     $note
                 ),
+                'akun' => $decisionService->decideAccount(
+                    (int) $notification->sumber_id,
+                    $request->user(),
+                    $decision,
+                    $note
+                ),
                 default => false,
             };
 

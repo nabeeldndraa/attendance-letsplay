@@ -214,7 +214,10 @@
 
                 <tbody>
                     @forelse ($users as $user)
-                        @php $aktif = $user->status_akun === 'aktif'; @endphp
+                        @php
+                            $aktif = $user->status_akun === 'aktif';
+                            $menungguPersetujuan = $user->status_pendaftaran === 'Diajukan';
+                        @endphp
                         <tr>
                             <td class="adm-user-no">{{ $users->firstItem() + $loop->index }}</td>
 
@@ -236,7 +239,7 @@
 
                             <td>
                                 <span class="adm-user-status {{ $aktif ? 'adm-user-status--aktif' : 'adm-user-status--nonaktif' }}">
-                                    {{ ucfirst($user->status_akun) }}
+                                    {{ $menungguPersetujuan ? 'Menunggu Persetujuan' : ucfirst($user->status_akun) }}
                                 </span>
                             </td>
 
@@ -248,6 +251,7 @@
                                     </a>
 
                                     {{-- Konfirmasi memakai pop-up kustom (lihat js/admin/data-user.js) --}}
+                                    @if (! $menungguPersetujuan)
                                     <form action="{{ route('admin.data-user.status', $user->id) }}"
                                           method="POST"
                                           data-confirm
@@ -266,6 +270,7 @@
                                             {{ $aktif ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

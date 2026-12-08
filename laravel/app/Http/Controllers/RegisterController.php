@@ -71,7 +71,8 @@ class RegisterController extends Controller
         unset($validated['bidang_magang_select'], $validated['bidang_magang_custom']);
 
         $validated['role'] = 'user';
-        $validated['status_akun'] = 'aktif';
+        $validated['status_akun'] = 'nonaktif';
+        $validated['status_pendaftaran'] = 'Diajukan';
 
         $registered = DB::transaction(function () use ($validated, $adminNotifications): bool {
             $setting = RegistrationSetting::query()
@@ -83,7 +84,7 @@ class RegisterController extends Controller
             }
 
             $user = User::create($validated);
-            $adminNotifications->notifyNewAccount($user, 'berhasil mendaftar');
+            $adminNotifications->notifyNewAccount($user, 'berhasil mendaftar', true);
             $setting->update(['closed_at' => now()]);
 
             return true;
@@ -95,6 +96,6 @@ class RegisterController extends Controller
         }
 
         return redirect('/login-test')
-            ->with('success', 'Pendaftaran berhasil. Silakan login.');
+            ->with('success', 'Pendaftaran berhasil dan sedang menunggu persetujuan admin.');
     }
 }

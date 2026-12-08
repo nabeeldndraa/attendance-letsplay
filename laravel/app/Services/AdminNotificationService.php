@@ -7,8 +7,11 @@ use App\Models\User;
 
 class AdminNotificationService
 {
-    public function notifyNewAccount(User $user, string $action): void
-    {
+    public function notifyNewAccount(
+        User $user,
+        string $action,
+        bool $requiresApproval = false
+    ): void {
         $this->notifyAdmins([
             'kategori' => 'akun',
             'judul' => 'Akun Intern Baru',
@@ -19,7 +22,7 @@ class AdminNotificationService
                 ."\nBidang magang: ".$user->bidang_magang,
             'sumber_tipe' => 'akun',
             'sumber_id' => $user->getKey(),
-            'status' => null,
+            'status' => $requiresApproval ? 'Diajukan' : null,
         ]);
     }
 

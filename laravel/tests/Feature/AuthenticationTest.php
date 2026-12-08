@@ -23,6 +23,8 @@ class AuthenticationTest extends TestCase
         $this->assertDatabaseHas('users', [
             'email' => 'peserta@example.com',
             'bidang_magang' => 'Programmer',
+            'status_akun' => 'nonaktif',
+            'status_pendaftaran' => 'Diajukan',
         ]);
         $this->assertDatabaseHas('registration_settings', [
             'id' => 1,
