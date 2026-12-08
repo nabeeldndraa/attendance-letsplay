@@ -84,6 +84,7 @@ export default function BoardScreen({
 
     try {
       playSoundCue('confirm', soundEnabled);
+      if (selectedLocation.category !== 'leave') petSounds?.clockIn?.(soundEnabled);
       const destination = new URL(formUrl, window.location.origin);
       const returnUrl = new URL(window.location.href);
       returnUrl.searchParams.set('petgame_return', 'attendance');

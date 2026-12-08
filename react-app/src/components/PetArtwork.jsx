@@ -1,5 +1,7 @@
 import { getGameAsset } from '../assets';
 import basePetColorSvg from '../assets/pet/base-pet-base-color.svg?raw';
+import happyMouthSvg from '../assets/pet/expressions/mouth-pet-happy.svg?raw';
+import sadMouthSvg from '../assets/pet/expressions/mouth-pet-sad.svg?raw';
 import { getCosmeticAssetUrl, getCosmeticSlot, getEquippedCosmeticItems } from '../cosmetics/catalog';
 
 const DEFAULT_PARTS = {
@@ -39,7 +41,13 @@ export default function PetArtwork({ mood = 'neutral', parts = {}, cosmetics = {
   const equippedEyes = equippedPetItems.some((item) => getCosmeticSlot(item, 'pet') === 'eyes');
   const equippedOutfit = equippedPetItems.some((item) => getCosmeticSlot(item, 'pet') === 'outfit');
   const eyesAsset = equippedEyes ? null : getCosmeticAssetUrl({ asset: 'pet/eyes/eyes-pet-1.svg' }) || layerAsset('eyes');
-  const mouthAsset = getCosmeticAssetUrl({ asset: mood === 'happy' ? 'pet/expressions/mouth-pet-happy.svg' : mood === 'sad' ? 'pet/expressions/mouth-pet-sad.svg' : 'pet/expressions/mouth-pet-normal.svg' });
+  // Embed happy/sad artwork directly so those expressions don't depend on a
+  // runtime public-asset URL (which can differ between Vite and Laravel).
+  const mouthAsset = mood === 'happy'
+    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(happyMouthSvg)}`
+    : mood === 'sad'
+      ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sadMouthSvg)}`
+      : getCosmeticAssetUrl({ asset: 'pet/expressions/mouth-pet-normal.svg' });
   const hairAsset = avatar.hair !== 'none' ? layerAsset('hair') : null;
   const accessoryAsset = layerAsset('accessory');
 

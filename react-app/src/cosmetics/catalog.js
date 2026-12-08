@@ -64,6 +64,32 @@ export function getCosmeticSlot(item, target = 'pet') {
   return CATEGORY_SLOTS[target]?.[category] || CATEGORY_SLOTS.pet[category] || null;
 }
 
+export function getPublicAssetBaseUrl() {
+  const configuredBase = window.petgameConfig?.cosmeticsBaseUrl;
+  if (configuredBase) {
+    const cosmeticsUrl = new URL(configuredBase.replace(/\/?$/, '/'), document.baseURI);
+    return new URL('../', cosmeticsUrl).href;
+  }
+
+  const appScript = Array.from(document.scripts).find((script) => {
+    try {
+      return new URL(script.src, document.baseURI).pathname.endsWith('/app.js');
+    } catch {
+      return false;
+    }
+  });
+  if (appScript) return new URL('.', appScript.src).href;
+  return import.meta.env.BASE_URL;
+}
+
+export function getPublicAssetUrl(path) {
+  return `${getPublicAssetBaseUrl()}${String(path).replace(/^\/+/, '')}`;
+}
+
+export function getCosmeticAssetBaseUrl() {
+  return getPublicAssetUrl('cosmetics/');
+}
+
 export function getCosmeticAssetUrl(item) {
   if (!item) return null;
   const source = item.asset_url || item.asset || item.image_url || null;
@@ -73,9 +99,7 @@ export function getCosmeticAssetUrl(item) {
   if (value.startsWith('/')) return value;
 
   const relativePath = value.replace(/^\.\//, '').replace(/^cosmetics\//, '').replace(/^\/+/, '');
-  const configuredBase = window.petgameConfig?.cosmeticsBaseUrl;
-  const base = configuredBase || `${import.meta.env.BASE_URL}cosmetics/`;
-  return `${base.replace(/\/?$/, '/')}${relativePath}`;
+  return getPublicAssetUrl(`cosmetics/${relativePath}`);
 }
 
 /** Merge the editable local catalog over server/demo items by stable ID. */
