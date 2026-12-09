@@ -116,6 +116,14 @@ function normalizeAvatarSelections(savedSelections) {
   return normalized;
 }
 
+function getProfileText(profile, fields, fallback) {
+  for (const field of fields) {
+    const value = profile?.[field];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return fallback;
+}
+
 
 
 export default function PetScreen({ soundEnabled = true, petSounds }) {
@@ -1322,7 +1330,22 @@ function AvatarStudioScreen({
         { id: `default:${activePetLayer.label}`, name: 'None', category: activePetLayer.label, isDefault: true },
         ...activePetLayer.items.filter((item) => ownedItemIds.includes(item.id) && (item.target === 'pet' || item.target === 'both' || !item.target)),
       ];
-  const previewName = editingAvatar ? 'Ilham' : pet.pet_name;
+  const signedInUser = window.petgameConfig?.currentUser || {};
+  const avatarDisplayName = getProfileText(signedInUser, ['name', 'displayName', 'display_name', 'nama'], 'Player');
+  const avatarDivision = getProfileText(
+    signedInUser,
+    ['division', 'internship_division', 'internshipDivision', 'department'],
+    'Division not assigned',
+  );
+  const avatarRole = getProfileText(
+    signedInUser,
+    [
+      'subcategory', 'subCategory', 'internship_subcategory', 'internshipSubcategory',
+      'sub_category', 'specialty', 'internship_role', 'internshipRole',
+      'position', 'job_title', 'jobTitle', 'bidang_magang',
+    ],
+    'Role not assigned',
+  );
 
   async function savePetName() {
     if (!petNameDraft.trim()) return;
@@ -1334,7 +1357,17 @@ function AvatarStudioScreen({
   }
 
   return (
-    <section onClickCapture={(event) => { const button = event.target.closest('button'); if (button && !button.disabled) onUiClick?.(); }} className={`petgame-customization-view ${editingAvatar ? 'is-avatar-studio' : 'is-pet-studio'}`} aria-labelledby="petgame-customization-title">
+    <section onClickCapture={(event) => {
+      const button = event.target.closest('button');
+      if (!button || button.disabled) return;
+      if (button.closest('.petgame-layer-tabs')) {
+        playSoundCue('customize-tab', soundEnabled);
+      } else if (button.closest('.petgame-layer-options, .petgame-base-color-swatches')) {
+        playSoundCue('customize-option', soundEnabled);
+      } else {
+        onUiClick?.();
+      }
+    }} className={`petgame-customization-view ${editingAvatar ? 'is-avatar-studio' : 'is-pet-studio'}`} aria-labelledby="petgame-customization-title">
       <header className="petgame-customization-header">
         <button className="petgame-customization-back" type="button" onClick={onBack}>
           <Icon name="back" size={18} />
@@ -1349,8 +1382,12 @@ function AvatarStudioScreen({
       {error && <div className="petgame-banner-error" role="alert">{error}</div>}
 
       {editingAvatar ? (
-        <div className="petgame-name-field is-static" aria-label="Player name">
-          <span className="petgame-name-text">Ilham</span>
+        <div className="petgame-name-field petgame-avatar-name-field is-static" aria-label="Player profile">
+          <span className="petgame-name-text">{avatarDisplayName}</span>
+          <div className="petgame-avatar-profile-meta">
+            <span><small>Division</small><strong>{avatarDivision}</strong></span>
+            <span><small>Role</small><strong>{avatarRole}</strong></span>
+          </div>
         </div>
       ) : (
         <div className={`petgame-name-field${isEditingPetName ? ' is-editing' : ''}`}>

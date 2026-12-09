@@ -169,6 +169,7 @@ export default function LeaderboardScreen({ soundEnabled = true }) {
   const modeLabel = leaderboardMode === 'attendance' ? 'Attendance leaderboard' : 'Community leaderboard';
 
   function chooseLeaderboardMode(mode) {
+    if (mode !== leaderboardMode) playSoundCue('leaderboard-switch', soundEnabled);
     setLeaderboardMode(mode);
     setModeMenuOpen(false);
     setRankMovements({});

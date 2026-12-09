@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { playSoundCue } from '../sound';
 
 const SPACES = [
   { x: 322, y: 58 },
@@ -13,7 +14,7 @@ function diamondPoints(x, y, raised = 0) {
   return `${x},${y - 25 - raised} ${x + 45},${y - raised} ${x},${y + 25 - raised} ${x - 45},${y - raised}`;
 }
 
-export default function IsoAttendanceBoard({ stepCount, locations, selectedId, onSelectLocation }) {
+export default function IsoAttendanceBoard({ stepCount, locations, selectedId, onSelectLocation, soundEnabled = true }) {
   const boundedStep = Math.max(0, Math.min(6, stepCount));
   const landmarks = locations.map((location, index) => {
     const spaceIndex = locations.length === 1
@@ -27,9 +28,12 @@ export default function IsoAttendanceBoard({ stepCount, locations, selectedId, o
   useEffect(() => {
     if (tokenSpaceIndex === targetSpaceIndex) return undefined;
     const direction = targetSpaceIndex > tokenSpaceIndex ? 1 : -1;
-    const timer = window.setTimeout(() => setTokenSpaceIndex((current) => current + direction), 520);
+    const timer = window.setTimeout(() => {
+      setTokenSpaceIndex((current) => current + direction);
+      playSoundCue('board-trail', soundEnabled);
+    }, 520);
     return () => window.clearTimeout(timer);
-  }, [tokenSpaceIndex, targetSpaceIndex]);
+  }, [tokenSpaceIndex, targetSpaceIndex, soundEnabled]);
   const tokenPosition = SPACES[tokenSpaceIndex];
 
   return (

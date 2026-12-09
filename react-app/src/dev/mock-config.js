@@ -7,7 +7,7 @@
 window.petgameConfig = {
   apiRoot: 'http://localhost:0/mock/', // intentionally unreachable in dev
   nonce: 'dev-mock-nonce',
-  currentUser: { id: 1, name: 'Dev User' },
+  currentUser: { id: 1, name: 'Dev User', division: 'Illustrator', subcategory: 'Animator' },
   assets: {},
   theme: {},
 };
