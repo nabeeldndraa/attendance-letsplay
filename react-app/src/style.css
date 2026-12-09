@@ -7814,3 +7814,599 @@ html, body, #root {
   transform: translateX(-50%);
   white-space: nowrap;
 }
+
+
+/* V26 Goodie Center image placeholders. The seven Common items keep the
+   regular slot treatment; only the black T-shirt receives the gold Special slot. */
+.petgame-goodie-slots .petgame-goodie-preview-slot {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 3px;
+  height: auto !important;
+  min-height: 0;
+  aspect-ratio: auto !important;
+  padding: 5px 5px 7px;
+  overflow: hidden;
+  border: 1.5px solid var(--line, #dedede);
+  border-radius: 10px;
+  background: var(--white, #fff);
+  color: var(--ink, #222);
+  text-align: center;
+}
+.petgame-goodie-preview-slot > img {
+  display: block;
+  width: 100%;
+  height: clamp(54px, 8vw, 86px);
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+}
+.petgame-goodie-preview-name {
+  display: block;
+  min-height: 2.2em;
+  font-size: clamp(8px, .9vw, 11px);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.petgame-goodie-preview-price {
+  display: block;
+  font-size: clamp(8px, .85vw, 10px);
+  font-weight: 700;
+  color: var(--muted, #666);
+}
+.petgame-goodie-preview-slot.is-special {
+  border: 2px solid #d7a72b !important;
+  background: linear-gradient(145deg, #fff7d6, #f2d47b) !important;
+  box-shadow: 0 0 0 2px rgba(215,167,43,.14);
+}
+.petgame-goodie-preview-slot .petgame-item-rarity {
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  font-size: 7px;
+}
+
+
+/* Goodie slots mirror the pet cosmetic slots; Special uses the gold tier frame. */
+.petgame-goodie-slot {
+  border: 1px solid #d8d3d1;
+  background: #dedbd9;
+  color: #b7aaa6;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+.petgame-goodie-slot:hover { transform: translateY(-2px); border-color: var(--ink); }
+.petgame-goodie-slot.is-special {
+  border: 2px solid #d7a72b;
+  background: linear-gradient(145deg, #fff2c8 0%, #f4d77f 55%, #fff8df 100%);
+  color: #8a5a05;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.45), 0 3px 0 #bd8b20;
+}
+.petgame-goodie-slot.is-special:hover {
+  border-color: #a87508;
+  background: linear-gradient(145deg, #ffe9a6 0%, #d7a72b 100%);
+}
+.petgame-item-modal.is-special-goodie {
+  isolation: isolate;
+  border-color: #9b6b0d;
+  background: #fff4cc;
+  box-shadow: 0 7px 0 #c18c19, 0 14px 0 rgba(53,16,12,.2);
+}
+.petgame-item-modal.is-special-goodie::before {
+  border-color: #9b6b0d;
+  background: #d7a72b;
+  box-shadow: 0 5px 0 #8b6215;
+}
+.petgame-item-modal.is-special-goodie > .petgame-item-preview {
+  background: linear-gradient(145deg, #ffe9a6 0%, #d7a72b 52%, #fff0b8 100%);
+}
+.petgame-voucher-overlay {
+  position: fixed; z-index: 400; inset: 0; display: grid; place-items: center;
+  padding: 18px; background: rgba(37, 16, 13, .62); backdrop-filter: blur(5px);
+}
+.petgame-voucher-card {
+  position: relative; display: flex; width: min(100%, 390px); max-height: min(90vh, 760px); overflow: auto;
+  flex-direction: column; align-items: center; gap: 10px; padding: 25px 22px 20px;
+  border: 2px solid var(--ink); border-radius: 24px; background: var(--white);
+  box-shadow: 0 8px 0 var(--ink), 0 18px 40px rgba(0,0,0,.22); text-align: center;
+  animation: petgame-panel-in 280ms cubic-bezier(.2,.8,.2,1) both;
+}
+.petgame-voucher-card.is-special { border-color: #a87508; background: #fff5d5; box-shadow: 0 8px 0 #c18c19, 0 18px 40px rgba(0,0,0,.22); }
+.petgame-voucher-card .petgame-item-close { position: absolute; top: 10px; right: 10px; }
+.petgame-voucher-card h2 { margin: 3px 0 0; font: 800 25px/1.05 var(--font-display); color: var(--ink); }
+.petgame-voucher-art { display: grid; width: 118px; height: 118px; place-items: center; border: 2px solid var(--ink); border-radius: 18px; background: #f8f3ed; }
+.petgame-voucher-art img { width: 100%; height: 100%; padding: 8px; object-fit: contain; }
+.petgame-voucher-code { padding: 9px 13px; border: 1px dashed var(--ink); border-radius: 9px; background: #fff; font: 800 16px/1 monospace; letter-spacing: 1px; }
+.petgame-voucher-qr { display: grid; width: 88px; height: 88px; place-items: center; border: 7px solid white; outline: 1px solid #222; background: repeating-conic-gradient(#222 0% 25%, #fff 0% 50%) 50% / 12px 12px; image-rendering: pixelated; }
+.petgame-voucher-qr span { padding: 4px; background: #fff; color: #222; font: 900 10px monospace; }
+.petgame-voucher-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.petgame-voucher-card small { max-width: 280px; color: #9a4b30; font-size: 9px; line-height: 1.4; }
+.petgame-voucher-card .petgame-item-buy { width: 100%; margin-top: 3px; }
+
+
+/* V27: Goodie merchandise uses the exact square item-slot geometry used by pet cosmetics.
+   The supplied product photos remain unaltered and are contained inside the slot. */
+.petgame-goodie-slot {
+  display: grid !important;
+  position: relative;
+  width: 100%;
+  max-width: 74px;
+  aspect-ratio: 1 / 1 !important;
+  min-height: 0 !important;
+  padding: 5px !important;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #dedbd9;
+  border: 1px solid #d8d3d1;
+}
+.petgame-goodie-slot .petgame-goodie-slot-art {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(255,255,255,.94);
+}
+.petgame-goodie-slot .petgame-goodie-slot-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 3px;
+  object-fit: contain;
+  object-position: center;
+}
+.petgame-goodie-slot.is-special {
+  border: 2px solid #d7a72b !important;
+  background: linear-gradient(145deg, #fff2c8 0%, #f4d77f 55%, #fff8df 100%) !important;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.45), 0 3px 0 #bd8b20;
+}
+.petgame-goodie-slot.is-special .petgame-goodie-slot-art { background: rgba(255,255,255,.96); }
+.petgame-item-modal.is-special-goodie::before {
+  background: linear-gradient(145deg, #f7df91, #c28b17) !important;
+  border-color: #8d650f !important;
+  box-shadow: 0 5px 0 #8b6215 !important;
+}
+.petgame-item-modal.is-special-goodie::after {
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+}
+.petgame-item-modal.is-special-goodie > .petgame-item-preview {
+  border: 2px solid #a87508;
+  background: linear-gradient(145deg, #ffe9a6 0%, #d7a72b 52%, #fff0b8 100%) !important;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.35), 0 4px 0 #9b6b0d;
+}
+.petgame-item-modal.is-special-goodie .petgame-item-rarity-label {
+  color: #8b6215;
+}
+
+/* Special Goodie preview follows the same offset-card composition as Special pet items. */
+.petgame-item-overlay .petgame-item-modal.is-special-goodie {
+  isolation: isolate !important;
+  overflow: visible !important;
+  width: min(100%, 680px) !important;
+  min-height: 270px !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 18px !important;
+  padding: 18px !important;
+  background: #fff4cc !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-card-pile {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie .petgame-item-card-pile span {
+  inset: 10px 0 -12px !important;
+  border-color: #8d650f !important;
+  background: #c28b17 !important;
+  box-shadow: 0 6px 0 rgba(91, 62, 8, .42) !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie .petgame-item-card-pile-back {
+  transform: rotate(-2.2deg) translate(-2px, 3px);
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie .petgame-item-card-pile-front {
+  transform: rotate(2.2deg) translate(2px, 4px);
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-front-surface {
+  display: none !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-preview {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  min-height: 230px !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-details {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+  padding: 8px 7px 10px !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-close {
+  position: absolute !important;
+  top: -13px !important;
+  right: -13px !important;
+  z-index: 4 !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-preview,
+.petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-details {
+  position: relative !important;
+  z-index: 2 !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-preview {
+  background: linear-gradient(145deg, #ffe9a6 0%, #d7a72b 52%, #fff0b8 100%) !important;
+}
+@media (max-width: 560px) {
+  .petgame-item-overlay .petgame-item-modal.is-special-goodie {
+    width: min(100%, 420px) !important;
+    min-height: 0 !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-preview,
+  .petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-details {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-preview { min-height: 180px !important; }
+}
+
+
+/* V28 audio-feedback and leaderboard polish. */
+.petgame-voucher-qr {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  border-width: 9px;
+  background-size: 16px 16px;
+  border-radius: 3px;
+}
+.petgame-voucher-qr span { font-size: 12px; padding: 6px 10px; }
+
+.petgame-podium-player.podium-1 {
+  position: relative;
+  z-index: 2;
+  padding: 15px 10px 0;
+  margin: -13px -10px 0;
+  border: 1px solid #efd58b;
+  border-radius: 18px 18px 11px 11px;
+  background: linear-gradient(180deg, #fff8df 0%, #fffdf6 72%, rgba(255,255,255,0) 100%);
+  box-shadow: 0 5px 18px rgba(184, 135, 35, .12);
+}
+.petgame-podium-leader-highlight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 20px;
+  margin: -8px 0 2px;
+  padding: 3px 10px;
+  border: 1px solid #b88925;
+  border-radius: 999px;
+  background: #f4d77f;
+  color: #65470d;
+  font-size: 8px;
+  font-weight: 950;
+  letter-spacing: .12em;
+}
+.podium-1 .petgame-player-avatar {
+  width: 58px;
+  height: 58px;
+  border: 3px solid #d5a83c;
+  box-shadow: 0 0 0 4px rgba(245, 218, 151, .48), 0 5px 12px rgba(89, 61, 12, .15);
+}
+.petgame-player-avatar,
+.petgame-rank-player-icon { overflow: hidden; }
+.petgame-player-avatar img,
+.petgame-rank-player-icon img,
+.petgame-player-avatar > .petgame-avatar-artwork,
+.petgame-rank-player-icon > .petgame-avatar-artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.petgame-player-avatar:not(.is-custom-avatar) {
+  width: 50px;
+  height: 50px;
+  border: 2px solid #fff;
+  background: linear-gradient(145deg, #f8d8ce, #e8edf0);
+  box-shadow: 0 0 0 1px #d9cbc6, 0 3px 8px rgba(48, 28, 22, .10);
+}
+.petgame-rank-player-icon {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f8d8ce, #e8edf0);
+  box-shadow: 0 0 0 1px #d9cbc6, 0 2px 7px rgba(48, 28, 22, .12);
+}
+.petgame-avatar-initials {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #60463e;
+  font-size: 14px;
+  font-weight: 950;
+  letter-spacing: -.04em;
+  text-shadow: 0 1px rgba(255,255,255,.65);
+}
+.petgame-podium-player strong { font-size: 11px; }
+.petgame-podium-player > span:not(.petgame-podium-leader-highlight) { font-size: 10px; }
+.petgame-rank-row {
+  min-height: 54px;
+  grid-template-columns: 54px minmax(0, 1fr) 96px;
+  padding: 6px 12px;
+}
+.petgame-rank-number { height: 38px; font-size: 12px; }
+.petgame-rank-row strong { font-size: 11px; }
+.petgame-rank-points { font-size: 11px; }
+.petgame-rank-points small { font-size: 9px; }
+@media (max-width: 560px) {
+  .petgame-rank-row { grid-template-columns: 42px minmax(0, 1fr) 78px; gap: 7px; }
+  .petgame-rank-player-icon { width: 39px; height: 39px; }
+  .petgame-rank-number { height: 34px; }
+  .petgame-podium-player.podium-1 { padding-right: 7px; padding-left: 7px; margin-right: -7px; margin-left: -7px; }
+  .petgame-podium-player:not(.podium-1) .petgame-player-avatar { width: 45px; height: 45px; }
+  .petgame-podium-player.podium-1 .petgame-player-avatar { width: 53px; height: 53px; }
+  .petgame-voucher-card { width: min(100%, 390px); }
+}
+.petgame-player-avatar > .petgame-avatar-artwork,
+.petgame-rank-player-icon > .petgame-avatar-artwork {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.petgame-player-avatar > .petgame-avatar-artwork svg,
+.petgame-rank-player-icon > .petgame-avatar-artwork svg { width: 100%; height: 100%; }
+
+/* V29: roomy podium, compact non-scrollable item confirmation, controller focus. */
+.petgame-rank-board {
+  padding-top: 34px !important;
+}
+.petgame-podium {
+  min-height: 218px !important;
+  margin: 0 auto 24px !important;
+  padding: 14px 6px 0 !important;
+  align-items: flex-end;
+}
+.petgame-podium-player {
+  width: min(31%, 160px);
+  padding-top: 18px;
+}
+.petgame-podium-leader-highlight {
+  display: inline-flex;
+  min-height: 20px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+  padding: 3px 9px;
+  border: 1px solid #d8ad43;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff4c9, #e9c45f);
+  color: #6e4b09 !important;
+  font-size: 8px !important;
+  font-weight: 950;
+  letter-spacing: .09em;
+  box-shadow: 0 2px 0 rgba(112, 78, 10, .18);
+}
+.petgame-item-modal {
+  max-height: min(92dvh, 760px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.petgame-item-confirmation-overlay {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none;
+}
+.petgame-item-confirmation {
+  max-height: calc(100% - 12px);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.petgame-bottom-nav button:focus-visible,
+.petgame-dev-controls button:focus-visible,
+.petgame-item-modal button:focus-visible,
+.petgame-rank-view button:focus-visible {
+  outline: 3px solid #e6b84d;
+  outline-offset: 3px;
+}
+@media (max-width: 560px) {
+  .petgame-rank-board { padding-top: 26px !important; }
+  .petgame-podium { min-height: 205px !important; margin-bottom: 20px !important; padding-top: 10px !important; }
+  .petgame-podium-player { padding-top: 14px; }
+  .petgame-item-modal { max-height: calc(100dvh - 28px); overflow: hidden; }
+  .petgame-item-confirmation { width: min(100%, 330px); padding: 18px 15px 15px; }
+}
+
+.petgame-item-overlay {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 28px 18px;
+}
+.petgame-item-modal {
+  max-height: none;
+  margin-block: auto;
+  overflow: visible;
+}
+.petgame-voucher-art {
+  width: 92px;
+  height: 92px;
+}
+.petgame-voucher-demo-mark {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #ead7d0;
+  border-radius: 12px;
+  background: #fff8f2;
+  color: var(--muted);
+  text-align: left;
+}
+.petgame-voucher-demo-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f5dfd4;
+  color: var(--red);
+}
+.petgame-voucher-demo-mark > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.petgame-voucher-demo-mark strong { color: var(--ink); font-size: 11px; }
+.petgame-voucher-demo-mark small { color: var(--muted); font-size: 10px; }
+.petgame-voucher-card p { max-width: 310px; }
+@media (max-width: 560px) {
+  .petgame-item-modal { max-height: none; overflow: visible; }
+}
+
+/* Special previews keep the common-item layout; the tier is marked by a
+   restrained gold frame and badge instead of a different card treatment. */
+.petgame-item-overlay .petgame-item-modal.is-special {
+  width: min(100%, 680px) !important;
+  min-height: 0 !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 18px !important;
+  padding: 18px !important;
+  overflow: visible !important;
+  border: 2px solid var(--ink) !important;
+  border-radius: 24px !important;
+  background: var(--white) !important;
+  box-shadow: 0 12px 0 rgba(53, 16, 12, .18), inset 0 0 0 2px rgba(215, 167, 43, .22) !important;
+  animation: petgame-item-paper-open 520ms cubic-bezier(.22, 1, .36, 1) both !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special::before,
+.petgame-item-overlay .petgame-item-modal.is-special::after,
+.petgame-item-overlay .petgame-item-modal.is-special > .petgame-item-card-pile,
+.petgame-item-overlay .petgame-item-modal.is-special > .petgame-item-front-surface {
+  display: none !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special > .petgame-item-close {
+  position: absolute !important;
+  z-index: 4 !important;
+  top: -13px !important;
+  right: -13px !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special > .petgame-item-preview {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  min-height: 270px !important;
+  border: 2px solid #d3aa48 !important;
+  background: var(--peach) !important;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .72) !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special > .petgame-item-details {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+  padding: 8px 7px 10px !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special .petgame-item-rarity-label {
+  border: 1px solid #bd8f2d;
+  background: #f5df9a;
+  color: #654b14;
+  box-shadow: 0 2px 0 rgba(112, 78, 10, .16);
+}
+.petgame-item-overlay .petgame-item-modal.is-special:not(.is-goodie) {
+  background: var(--white) !important;
+}
+.petgame-item-overlay .petgame-item-modal.is-special:not(.is-goodie) > .petgame-item-preview {
+  background: var(--peach) !important;
+}
+@media (max-width: 560px) {
+  .petgame-item-overlay .petgame-item-modal.is-special {
+    width: min(100%, 420px) !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    padding: 13px !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special > .petgame-item-preview,
+  .petgame-item-overlay .petgame-item-modal.is-special > .petgame-item-details {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special > .petgame-item-preview {
+    min-height: 180px !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special:not(.is-goodie) {
+    width: min(100%, 420px) !important;
+    grid-template-columns: 1fr !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special:not(.is-goodie) > .petgame-item-preview,
+  .petgame-item-overlay .petgame-item-modal.is-special:not(.is-goodie) > .petgame-item-details {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special:not(.is-goodie) > .petgame-item-preview {
+    min-height: 180px !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special-goodie {
+    width: min(100%, 420px) !important;
+    grid-template-columns: 1fr !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-preview,
+  .petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-details {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+  .petgame-item-overlay .petgame-item-modal.is-special-goodie > .petgame-item-preview {
+    min-height: 180px !important;
+  }
+}
+
+/* Item confirmation replaces the card as the active full-viewport dialog. */
+.petgame-item-overlay.is-confirming {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+.petgame-item-overlay > .petgame-item-confirmation-overlay {
+  position: absolute !important;
+  z-index: 200 !important;
+  inset: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 20px !important;
+  border-radius: 0 !important;
+  background: rgba(33, 15, 13, .64) !important;
+  backdrop-filter: blur(5px);
+}
+.petgame-item-confirmation {
+  width: min(100%, 380px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 560px) {
+  .petgame-item-confirmation {
+    width: min(100%, 380px);
+    padding: 20px 16px 16px;
+  }
+}

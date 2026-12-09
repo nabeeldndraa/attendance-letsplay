@@ -8,7 +8,7 @@ import PetArtwork from './PetArtwork';
 import { playSoundCue } from '../sound';
 import useLiveRefresh from '../hooks/useLiveRefresh';
 import AnimatedNumber from './AnimatedNumber';
-import { COSMETIC_CATALOG, getCosmeticAssetUrl, getCosmeticSlot, getDefaultOwnedCosmeticIds, mergeCosmeticCatalog } from '../cosmetics/catalog';
+import { COSMETIC_CATALOG, getCosmeticAssetUrl, getCosmeticSlot, getDefaultOwnedCosmeticIds, getPublicAssetUrl, mergeCosmeticCatalog } from '../cosmetics/catalog';
 import { AVATAR_COSMETIC_CATALOG, AVATAR_CATEGORIES } from '../cosmetics/avatarCatalog';
 
 const MOOD_LABEL = {
@@ -24,6 +24,17 @@ const CARE_ACTIONS = [
 ];
 
 const TRIBUTE_CARD_TEXT = `In memory of Istivano - CEO - Game Designer — \"We'll Make You Proud, Mas\" from Team Poli J`;
+const GOODIE_PREVIEW_ITEMS = [
+  { id: 'goodie-pin', name: 'Pin / Brooch', price: 1200, image: 'pin-brooch.jpg', rarity: 'common' },
+  { id: 'goodie-keychain', name: 'Ganci Akrilik', price: 1450, image: 'acrylic-keychain.jpg', rarity: 'common' },
+  { id: 'goodie-tumbler', name: 'Tumbler', price: 1800, image: 'tumbler.jpg', rarity: 'common' },
+  { id: 'goodie-mug', name: 'Mug', price: 2150, image: 'mug.jpg', rarity: 'common' },
+  { id: 'goodie-calendar', name: 'Kalender', price: 2500, image: 'calendar.jpg', rarity: 'common' },
+  { id: 'goodie-tote', name: 'Tote Bag', price: 3000, image: 'tote-bag.jpg', rarity: 'common' },
+  { id: 'goodie-stickers', name: 'Sticker Pack / Satuan', price: 1000, image: 'sticker-pack.jpg', rarity: 'common' },
+  { id: 'goodie-shirt', name: 'Kaos', price: 3500, image: 'tshirt-special.jpg', rarity: 'special' },
+];
+
 const DEV_MODE = !window.petgameConfig || window.petgameConfig.apiRoot.includes('mock');
 const PET_IDLE_RECOVERY_MS = 30000;
 
@@ -61,13 +72,11 @@ const SHOP_CATEGORY_ICONS = {
 const CATEGORY_ICON_ASSETS = {
   Hats: 'hat.svg', Accessories: 'accessories.svg', Clothes: 'clothes.svg', Eyes: 'eyes.svg',
   Corak: 'pattern.svg', 'Base Color': 'base-color.svg', 'Skin Color': 'base-color.svg',
+  Hair: 'avatar-hair-icon.svg',
 };
-const CATEGORY_ICON_BASE = window.petgameConfig?.cosmeticsBaseUrl
-  ? window.petgameConfig.cosmeticsBaseUrl.replace(/cosmetics\/?$/, 'ui/category-icons/')
-  : `${import.meta.env.BASE_URL}ui/category-icons/`;
 const categoryIconSrc = (category) => {
   const key = Object.keys(CATEGORY_ICON_ASSETS).find((name) => name.toLowerCase() === String(category || '').toLowerCase());
-  return key ? `${CATEGORY_ICON_BASE}${CATEGORY_ICON_ASSETS[key]}` : null;
+  return key ? getPublicAssetUrl(`ui/category-icons/${CATEGORY_ICON_ASSETS[key]}`) : null;
 };
 const PET_STUDIO_LAYERS = [
   ...SHOP_CATEGORIES.map((label) => ({ id: `shop:${label}`, label })),
@@ -109,7 +118,7 @@ function normalizeAvatarSelections(savedSelections) {
 
 
 
-export default function PetScreen({ soundEnabled = true }) {
+export default function PetScreen({ soundEnabled = true, petSounds }) {
   const [pet, setPet] = useState(null);
   const [loading, setLoading] = useState(true);
   const [actionPending, setActionPending] = useState(null);
@@ -121,6 +130,9 @@ export default function PetScreen({ soundEnabled = true }) {
   const [purchaseSuccessClosing, setPurchaseSuccessClosing] = useState(false);
   const [successItem, setSuccessItem] = useState(null);
   const [purchaseConfirmOpen, setPurchaseConfirmOpen] = useState(false);
+  const [demoApBalance, setDemoApBalance] = useState(null);
+  const [demoVoucher, setDemoVoucher] = useState(null);
+  const [demoRedeemedIds, setDemoRedeemedIds] = useState([]);
   const [pointsNotice, setPointsNotice] = useState(null);
   const [pointsNoticeClosing, setPointsNoticeClosing] = useState(false);
   const [activeTab, setActiveTab] = useState('shop');
@@ -149,6 +161,17 @@ export default function PetScreen({ soundEnabled = true }) {
   const drawerTopFrameRef = useRef(null);
   const pointsNoticeTimerRef = useRef(null);
   const idleRecoveryTimerRef = useRef(null);
+  const moodSoundRef = useRef(null);
+  const observedMood = pet ? (Number(pet.mood_meter) < 30 ? 'sad' : Number(pet.mood_meter) < 80 ? 'neutral' : 'happy') : null;
+
+  useEffect(() => {
+    if (!observedMood) return;
+    if (moodSoundRef.current === null) { moodSoundRef.current = observedMood; return; }
+    if (moodSoundRef.current !== observedMood) {
+      moodSoundRef.current = observedMood;
+      petSounds?.catMood?.(observedMood, soundEnabled);
+    }
+  }, [observedMood, soundEnabled, petSounds?.catMood]);
 
   useEffect(() => () => {
     window.clearTimeout(idleRecoveryTimerRef.current);
@@ -164,12 +187,13 @@ export default function PetScreen({ soundEnabled = true }) {
 
   function requestPurchase() {
     if (!selectedItem || purchasePending) return;
+    petSounds?.redeem?.(soundEnabled);
     setPurchaseConfirmOpen(true);
   }
 
   function toggleCenterDrawer() {
     setCenterOpen((open) => !open);
-    playSoundCue('drawer', soundEnabled);
+    petSounds?.drawer?.(soundEnabled);
   }
 
   function handleDrawerPointerDown(event) {
@@ -198,7 +222,7 @@ export default function PetScreen({ soundEnabled = true }) {
     const delta = event.clientY - drag.startY;
     if (drag.moved) {
       const nextOpen = centerOpen ? delta < 44 : delta < -44;
-      if (nextOpen !== centerOpen) playSoundCue('drawer', soundEnabled);
+      if (nextOpen !== centerOpen) petSounds?.drawer?.(soundEnabled);
       setCenterOpen(nextOpen);
       ignoreDrawerClickRef.current = true;
     }
@@ -215,7 +239,7 @@ export default function PetScreen({ soundEnabled = true }) {
 
   function selectCenterTab(tab) {
     setActiveTab(tab);
-    playSoundCue('tab', soundEnabled);
+
   }
 
   useEffect(() => {
@@ -299,6 +323,7 @@ export default function PetScreen({ soundEnabled = true }) {
     PetGameAPI.getPetState()
       .then((result) => {
         setPet(result);
+        setDemoApBalance((current) => current === null ? (DEV_MODE ? Math.max(Number(result.attendance_points || 0), 20000) : Number(result.attendance_points || 0)) : current);
         setPetParts(normalizePartSet(PET_DEFAULT_PARTS, result.custom_parts));
         setPetItemSelections(
           result.custom_parts?.shop_items && typeof result.custom_parts.shop_items === 'object'
@@ -321,6 +346,7 @@ export default function PetScreen({ soundEnabled = true }) {
     try {
       const result = await PetGameAPI.getPetState();
       setPet(result);
+      setDemoApBalance((current) => current === null ? (DEV_MODE ? Math.max(Number(result.attendance_points || 0), 20000) : Number(result.attendance_points || 0)) : current);
       setError(null);
     } catch (refreshError) {
       setError(refreshError.message);
@@ -332,12 +358,16 @@ export default function PetScreen({ soundEnabled = true }) {
     setActionPending(action);
     setPetAction(action);
     setError(null);
-    playSoundCue('care', soundEnabled);
+    if (action === 'feed') petSounds?.catChirp?.(soundEnabled);
+    else if (action === 'play') petSounds?.catMeow?.(soundEnabled, 'happy');
+    else if (action === 'clean') petSounds?.catPurr?.(soundEnabled);
     try {
       const result = await PetGameAPI.doCareAction(action);
       setPet((prev) => ({ ...prev, ...result }));
+      if (result.level_up || result.streak_level_up) petSounds?.levelUp?.(soundEnabled);
       schedulePetIdleRecovery();
       if (result.overcare_penalty) {
+        petSounds?.warning?.(soundEnabled);
         setPetAction('overcare');
         setPointsNotice(`-${result.overcare_penalty} LP · -${result.overcare_penalty} Attendance`);
         window.setTimeout(() => setPetAction(null), 900);
@@ -353,6 +383,22 @@ export default function PetScreen({ soundEnabled = true }) {
     } finally {
       setActionPending(null);
     }
+  }
+
+  function handleDevAttendancePoints() {
+    if (!DEV_MODE) return;
+    setDemoApBalance((current) => (current ?? Number(pet?.attendance_points || 0)) + 1000);
+    setPointsNotice('+1,000 demo Attendance Points added.');
+    playSoundCue('points-count-up', soundEnabled);
+  }
+
+  function handleDevSpecialItemPreview() {
+    if (!DEV_MODE) return;
+    const specialItem = shopItems.find((item) => (item.rarity === 'special' || item.rarity === 'rare') && (item.target === 'pet' || item.target === 'both' || !item.target));
+    openItem(specialItem || {
+      id: 'dev-special-preview', name: 'Special Tier Preview', price: 500,
+      rarity: 'special', currency: 'lp', target: 'pet', description: 'Developer preview of the gold Special item card.'
+    });
   }
 
   async function handleDevPoints() {
@@ -404,7 +450,8 @@ export default function PetScreen({ soundEnabled = true }) {
     window.clearTimeout(drawTimerRef.current);
     setCardResult(previews[cardType]);
     setCardStage('pulling');
-    drawTimerRef.current = window.setTimeout(() => setCardStage('revealed'), 1200);
+    petSounds?.cardDraw?.(soundEnabled);
+    drawTimerRef.current = window.setTimeout(() => { setCardStage('revealed'); petSounds?.cardReveal?.(soundEnabled); }, 1200);
   }
 
   function handleOpenCard() {
@@ -417,7 +464,7 @@ export default function PetScreen({ soundEnabled = true }) {
     setActionPending('card');
     setError(null);
     setCardStage('pulling');
-    playSoundCue('card-start', soundEnabled);
+    petSounds?.cardDraw?.(soundEnabled);
     try {
       const [result] = await Promise.all([
         PetGameAPI.drawCard(),
@@ -431,14 +478,7 @@ export default function PetScreen({ soundEnabled = true }) {
       }));
       drawTimerRef.current = window.setTimeout(() => {
         setCardStage('revealed');
-        playSoundCue(
-          result.card_type === 'tribute'
-            ? 'card-reveal-tribute'
-            : result.card_type === 'bonus'
-              ? 'card-reveal-bonus'
-              : 'card-reveal-quote',
-          soundEnabled,
-        );
+        petSounds?.cardReveal?.(soundEnabled);
       }, 180);
     } catch (e) {
       setError(e.message);
@@ -451,6 +491,24 @@ export default function PetScreen({ soundEnabled = true }) {
 
   async function handlePurchaseItem() {
     if (!selectedItem || purchasePending) return;
+    if (selectedItem.currency === 'attendance') {
+      const currentBalance = demoApBalance ?? Number(pet?.attendance_points || 0);
+      const cost = Number(selectedItem.price || 0);
+      if (currentBalance < cost) {
+        setPointsNotice('Not enough Attendance Points for this demo redemption.');
+        petSounds?.error?.(soundEnabled);
+        setPurchaseConfirmOpen(false);
+        return;
+      }
+      const code = `LP-DEMO-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      setDemoApBalance(currentBalance - cost);
+      setDemoRedeemedIds((previous) => previous.includes(selectedItem.id) ? previous : [...previous, selectedItem.id]);
+      setDemoVoucher({ ...selectedItem, code, redeemedAt: new Date().toISOString() });
+      petSounds?.redeemSuccess?.(soundEnabled);
+      setPurchaseConfirmOpen(false);
+      setSelectedItem(null);
+      return;
+    }
     setPurchasePending(true);
     setError(null);
     try {
@@ -460,6 +518,7 @@ export default function PetScreen({ soundEnabled = true }) {
       setSelectedItem(null);
       setPurchaseSuccessClosing(false);
       setPurchaseSuccess(true);
+      petSounds?.purchaseSuccess?.(soundEnabled);
       window.setTimeout(() => {
         setPurchaseSuccessClosing(true);
         window.setTimeout(() => {
@@ -538,6 +597,7 @@ export default function PetScreen({ soundEnabled = true }) {
   const goodieItems = Array.isArray(pet.goodie_items) ? pet.goodie_items : [];
   const ownedItemIds = Array.from(new Set([
     ...(Array.isArray(pet.owned_item_ids) ? pet.owned_item_ids : []),
+    ...demoRedeemedIds,
     ...getDefaultOwnedCosmeticIds('pet'),
     ...getDefaultOwnedCosmeticIds('avatar'),
     ...AVATAR_COSMETIC_CATALOG.filter((item) => item.defaultUnlocked).map((item) => item.id),
@@ -545,6 +605,7 @@ export default function PetScreen({ soundEnabled = true }) {
   const openItem = (item) => {
     setPurchaseConfirmOpen(false);
     setSelectedItem(item);
+    petSounds?.itemPreview?.(soundEnabled);
   };
   const renderItem = (item, index, type) => {
     const owned = ownedItemIds.includes(item.id);
@@ -556,9 +617,10 @@ export default function PetScreen({ soundEnabled = true }) {
         key={item.id ?? index}
         type="button"
         aria-label={`${owned ? 'View' : 'Unlock'} ${item.name || `${type} slot ${index + 1}`}`}
+        data-sfx-silent="true"
         onClick={() => openItem(item)}
       >
-        {getCosmeticAssetUrl(item) ? <img src={getCosmeticAssetUrl(item)} alt={item.name || ''} /> : getGameAsset(assetName, item.assetIndex ?? index)
+        {item.previewImage ? <span className="petgame-goodie-slot-art"><img src={getPublicAssetUrl(`goodies/${item.previewImage}`)} alt={item.name || ''} /></span> : getCosmeticAssetUrl(item) ? <img src={getCosmeticAssetUrl(item)} alt={item.name || ''} /> : getGameAsset(assetName, item.assetIndex ?? index)
           ? <img src={getGameAsset(assetName, item.assetIndex ?? index)} alt="" />
           : <Icon name="star" size={17} />}
         {!owned && <span className="petgame-item-lock"><Icon name="lock" size={14} /></span>}
@@ -586,6 +648,7 @@ export default function PetScreen({ soundEnabled = true }) {
           type="button"
           aria-expanded={centerOpen}
           aria-label={centerOpen ? 'Close Shop and Goodie Center' : 'Open Shop and Goodie Center'}
+          data-sfx-silent="true"
           onClick={() => {
             if (ignoreDrawerClickRef.current) {
               ignoreDrawerClickRef.current = false;
@@ -604,6 +667,7 @@ export default function PetScreen({ soundEnabled = true }) {
           className="petgame-center-drawer-toggle"
           type="button"
           aria-expanded={centerOpen}
+          data-sfx-silent="true"
           onClick={() => {
             if (ignoreDrawerClickRef.current) {
               ignoreDrawerClickRef.current = false;
@@ -732,16 +796,24 @@ export default function PetScreen({ soundEnabled = true }) {
                       <h3 id="petgame-goodies-heading">Goodies</h3>
                       <span>For you to enjoy</span>
                     </div>
-                    <div className="petgame-goodie-slots" aria-label="Goodies coming soon">
-                      {normalItemsBeforeSpecial(goodieItems).map((item, index) => renderItem(item, index, 'goodie'))}
-                      {goodieItems.length === 0 && (
-                        <div className="petgame-goodie-slot is-preview-only" aria-label="Goodie item preview" title="Goodie preview">
-                          <Icon name="gift" size={22} />
-                          <span className="petgame-preview-item-label">Goodie</span>
-                        </div>
-                      )}
+                    <div className="petgame-goodie-slots" aria-label="Goodie merchandise preview">
+                      {normalItemsBeforeSpecial(GOODIE_PREVIEW_ITEMS.map((preview) => {
+                        const serverItem = goodieItems.find((candidate) => candidate.id === preview.id || String(candidate.name || '').toLowerCase() === preview.name.toLowerCase());
+                        return {
+                          ...preview,
+                          ...(serverItem || {}),
+                          id: preview.id,
+                          name: preview.name,
+                          price: preview.price,
+                          rarity: preview.rarity,
+                          previewImage: preview.image,
+                          currency: 'attendance',
+                          target: 'goodie',
+                          description: `Redeem ${preview.name} using Attendance Points. This is a frontend demonstration preview; no real voucher is issued.`,
+                        };
+                      })).map((item, index) => renderItem(item, index, 'goodie'))}
                     </div>
-                    <p className="petgame-coming-soon">Little treats are being prepared.</p>
+                    <p className="petgame-coming-soon">Demo wallet: {(demoApBalance ?? Number(pet.attendance_points || 0)).toLocaleString('id-ID')} AP · redemption is simulated locally; no real stock or backend balance is affected.</p>
                   </section>
                 </div>
               )}
@@ -756,6 +828,7 @@ export default function PetScreen({ soundEnabled = true }) {
     return (
       <AvatarStudioScreen
         pet={pet}
+        onUiClick={() => petSounds?.click?.(soundEnabled)}
         mood={moodState}
         target={customizationTarget}
         parts={editingAvatar ? avatarParts : petParts}
@@ -777,7 +850,6 @@ export default function PetScreen({ soundEnabled = true }) {
             return next;
           });
           setCustomizationSaved(false);
-          playSoundCue('select', soundEnabled);
         }}
         activeLayer={activeLayer}
         actionPending={actionPending}
@@ -789,7 +861,6 @@ export default function PetScreen({ soundEnabled = true }) {
         onLayerChange={(layer) => {
           setActiveLayer(layer);
           setCustomizationSaved(false);
-          playSoundCue('select', soundEnabled);
         }}
         onPartChange={(value) => {
           if (!editingAvatar && value && typeof value === 'object' && value.baseColor) {
@@ -819,7 +890,6 @@ export default function PetScreen({ soundEnabled = true }) {
             setPetParts((previous) => ({ ...previous, [activeLayer]: value }));
           }
           setCustomizationSaved(false);
-          playSoundCue('select', soundEnabled);
         }}
         onSave={handleSaveCustomization}
       />
@@ -827,7 +897,10 @@ export default function PetScreen({ soundEnabled = true }) {
   }
 
   return (
-    <div className={`petgame-pet-view${centerOpen ? ' drawer-open' : ''} action-buttons-${actionButtonStyle}`}>
+    <div className={`petgame-pet-view${centerOpen ? ' drawer-open' : ''} action-buttons-${actionButtonStyle}`} onClickCapture={(event) => {
+      const button = event.target.closest('button');
+      if (button && !button.disabled && !button.dataset.sfxSilent) petSounds?.click?.(soundEnabled);
+    }}>
       {error && (
         <div className="petgame-banner-error" role="alert">
           {error}
@@ -885,8 +958,7 @@ export default function PetScreen({ soundEnabled = true }) {
                       setCustomizationTarget('pet');
                       setActiveLayer('shop:Hats');
                       setCustomizationSaved(false);
-                      playSoundCue('select', soundEnabled);
-                    }}
+                                }}
                   >
                     <Icon name="pet" size={19} />
                     <span>Customize pet</span>
@@ -899,8 +971,7 @@ export default function PetScreen({ soundEnabled = true }) {
                       setCustomizationTarget('avatar');
                       setActiveLayer('avatar:Hats');
                       setCustomizationSaved(false);
-                      playSoundCue('select', soundEnabled);
-                    }}
+                                }}
                   >
                     <Icon name="body" size={19} />
                     <span>Customize avatar</span>
@@ -977,6 +1048,7 @@ export default function PetScreen({ soundEnabled = true }) {
             disabled={Boolean(actionPending)}
             onClick={() => handleCareAction(action)}
             aria-label={`${label} your pet`}
+            data-sfx-silent="true"
           >
             <span className="petgame-care-icon" aria-hidden="true">
               {getGameAsset('icons', `care-${icon}`) ? (
@@ -1002,7 +1074,7 @@ export default function PetScreen({ soundEnabled = true }) {
           owned={ownedItemIds.includes(selectedItem.id)}
           purchasePending={purchasePending}
           purchaseConfirmOpen={purchaseConfirmOpen}
-          availablePoints={selectedItem.currency === 'attendance' ? Number(pet.attendance_points || 0) : Number(pet.lifetime_points || 0)}
+          availablePoints={selectedItem.currency === 'attendance' ? (demoApBalance ?? Number(pet.attendance_points || 0)) : Number(pet.lifetime_points || 0)}
           onPurchase={requestPurchase}
           onConfirmPurchase={async () => {
             setPurchaseConfirmOpen(false);
@@ -1016,6 +1088,24 @@ export default function PetScreen({ soundEnabled = true }) {
             }
           }}
         />
+      )}
+      {demoVoucher && (
+        <div className="petgame-voucher-overlay" role="dialog" aria-modal="true" aria-labelledby="petgame-voucher-title">
+          <section className={`petgame-voucher-card${demoVoucher.rarity === 'special' ? ' is-special' : ''}`}>
+            <button className="petgame-item-close" type="button" aria-label="Close voucher preview" onClick={() => setDemoVoucher(null)}><Icon name="close" size={20} /></button>
+            <span className="petgame-eyebrow">GOODIE CENTER · DEMO VOUCHER</span>
+            <div className="petgame-voucher-art"><img src={getPublicAssetUrl(`goodies/${demoVoucher.image}`)} alt={demoVoucher.name} /></div>
+            <h2 id="petgame-voucher-title">Demo redemption complete</h2>
+            <strong>{demoVoucher.name}</strong>
+            <div className="petgame-voucher-code">{demoVoucher.code}</div>
+            <div className="petgame-voucher-demo-mark" role="note">
+              <span className="petgame-voucher-demo-icon"><Icon name="gift" size={18} /></span>
+              <span><strong>Demo preview only</strong><small>No scannable voucher is issued.</small></span>
+            </div>
+            <p>This local preview is not redeemable and does not reserve merchandise.</p>
+            <button className="petgame-item-buy" type="button" onClick={() => setDemoVoucher(null)}>Done</button>
+          </section>
+        </div>
       )}
       {purchaseSuccess && successItem && (
         <div className={`petgame-purchase-success-overlay${purchaseSuccessClosing ? ' is-closing' : ''}`} role="status" aria-live="polite">
@@ -1056,6 +1146,7 @@ export default function PetScreen({ soundEnabled = true }) {
                 className="petgame-draw-card-trigger"
                 type="button"
                 aria-label="Tap your daily card to draw it"
+                data-sfx-silent="true"
                 disabled={Boolean(actionPending)}
                 onClick={handleDrawCard}
               >
@@ -1080,6 +1171,8 @@ export default function PetScreen({ soundEnabled = true }) {
       {DEV_MODE && (
         <div className="petgame-dev-controls" aria-label="Developer testing controls">
           <button type="button" onClick={handleDevPoints}>+100 LP</button>
+          <button type="button" onClick={handleDevAttendancePoints}>+1,000 AP</button>
+          <button type="button" onClick={handleDevSpecialItemPreview}>Preview Special Item</button>
           <button type="button" onClick={handleDevReset}>Reset test state</button>
           <button type="button" onClick={() => handleDevCardPreview('quote')}>Test Common</button>
           <button type="button" onClick={() => handleDevCardPreview('bonus')}>Test Special</button>
@@ -1093,55 +1186,52 @@ export default function PetScreen({ soundEnabled = true }) {
 function ItemPreviewOverlay({ item, owned, purchasePending, purchaseConfirmOpen, availablePoints, onPurchase, onConfirmPurchase, onCancelPurchase, onClose }) {
   const currencyLabel = item.currency === 'attendance' ? 'Attendance' : 'LP';
   const canAfford = availablePoints >= Number(item.price || 0);
+  const isSpecial = item.rarity === 'special' || item.rarity === 'rare';
   return (
-    <div className="petgame-item-overlay" role="dialog" aria-modal="true" aria-labelledby="petgame-item-title">
-      <section className={`petgame-item-modal${item.rarity === 'special' || item.rarity === 'rare' ? ' is-special' : ''}${item.currency === 'attendance' ? ' is-goodie' : ''}`}>
-          {(item.rarity === 'special' || item.rarity === 'rare') && item.currency !== 'attendance' && (
-            <div className="petgame-item-card-pile" aria-hidden="true">
-              <span className="petgame-item-card-pile-back" />
-              <span className="petgame-item-card-pile-front" />
-            </div>
-          )}
-          {(item.rarity === 'special' || item.rarity === 'rare') && item.currency !== 'attendance' && (
-            <div className="petgame-item-front-surface" aria-hidden="true" />
-          )}
+    <div
+      className={`petgame-item-overlay${purchaseConfirmOpen ? ' is-confirming' : ''}`}
+      role={purchaseConfirmOpen ? 'presentation' : 'dialog'}
+      aria-modal={purchaseConfirmOpen ? undefined : 'true'}
+      aria-labelledby={purchaseConfirmOpen ? undefined : 'petgame-item-title'}
+    >
+      <section className={`petgame-item-modal${isSpecial ? ' is-special' : ''}${item.currency === 'attendance' ? ' is-goodie' : ''}${item.currency === 'attendance' && isSpecial ? ' is-special-goodie' : ''}`}>
           <button className="petgame-item-close" type="button" aria-label="Close item preview" onClick={onClose}>
             <Icon name="close" size={20} />
           </button>
-          <div className={`petgame-item-preview${item.rarity === 'special' || item.rarity === 'rare' ? ' is-rare' : ''}`}>
-            {getCosmeticAssetUrl(item) ? <img src={getCosmeticAssetUrl(item)} alt="" /> : getGameAsset(item.currency === 'attendance' ? 'goodieItems' : 'shopItems', item.assetIndex)
+          <div className="petgame-item-preview">
+            {item.previewImage ? <img src={getPublicAssetUrl(`goodies/${item.previewImage}`)} alt={item.name} /> : getCosmeticAssetUrl(item) ? <img src={getCosmeticAssetUrl(item)} alt="" /> : getGameAsset(item.currency === 'attendance' ? 'goodieItems' : 'shopItems', item.assetIndex)
               ? <img src={getGameAsset(item.currency === 'attendance' ? 'goodieItems' : 'shopItems', item.assetIndex)} alt="" />
               : <Icon name="star" size={78} />}
           </div>
           <div className="petgame-item-details">
-            <span className="petgame-eyebrow">{owned ? 'YOUR ITEM' : 'ITEM PREVIEW'}</span>
+            <span className="petgame-eyebrow">{owned ? 'YOUR ITEM' : item.currency === 'attendance' ? 'GOODIE REDEMPTION PREVIEW' : 'ITEM PREVIEW'}</span>
             <h2 id="petgame-item-title">{item.name}</h2>
-            {(item.rarity === 'special' || item.rarity === 'rare') && <span className="petgame-item-rarity-label is-rare">special</span>}
+            {isSpecial && <span className="petgame-item-rarity-label is-rare" aria-label="Special tier">Special</span>}
             <p>{item.description}</p>
             {!owned && (
               <>
                 <div className="petgame-item-price"><Icon name="points" size={19} /><strong>{item.price}</strong><span>{currencyLabel} points</span></div>
-                <button className="petgame-item-buy" type="button" disabled={purchasePending || !canAfford} onClick={onPurchase}>
-                  {purchasePending ? 'Unlocking…' : canAfford ? `Buy with ${currencyLabel} points` : `Not enough ${currencyLabel} points`}
+                <button className="petgame-item-buy" type="button" data-sfx-silent={item.currency === 'attendance' ? 'true' : undefined} disabled={purchasePending || !canAfford} onClick={onPurchase}>
+                  {purchasePending ? 'Processing…' : canAfford ? (item.currency === 'attendance' ? `Redeem for ${currencyLabel} points` : `Buy with ${currencyLabel} points`) : `Not enough ${currencyLabel} points`}
                 </button>
               </>
             )}
           </div>
-          {purchaseConfirmOpen && (
-            <div className="petgame-item-confirmation-overlay">
-              <section className="petgame-item-confirmation" role="alertdialog" aria-modal="true" aria-labelledby="petgame-item-confirm-title">
-                <span className="petgame-location-confirmation-mark"><Icon name="star" size={22} /></span>
-                <span className="petgame-eyebrow">ITEM CHECK</span>
-                <h2 id="petgame-item-confirm-title">Unlock this item?</h2>
-                <p>You are about to spend <strong>{item.price} {currencyLabel} points</strong> on {item.name}.</p>
-                <div className="petgame-location-confirmation-actions">
-                  <button className="petgame-location-confirmation-positive" type="button" onClick={onConfirmPurchase}>Yes, unlock</button>
-                  <button className="petgame-location-confirmation-back" type="button" onClick={onCancelPurchase}>Go back</button>
-                </div>
-              </section>
-            </div>
-          )}
         </section>
+        {purchaseConfirmOpen && (
+          <div className="petgame-item-confirmation-overlay">
+            <section className="petgame-item-confirmation" role="alertdialog" aria-modal="true" aria-labelledby="petgame-item-confirm-title">
+              <span className="petgame-location-confirmation-mark"><Icon name="star" size={22} /></span>
+              <span className="petgame-eyebrow">ITEM CHECK</span>
+              <h2 id="petgame-item-confirm-title">{item.currency === 'attendance' ? 'Redeem this merchandise?' : 'Unlock this item?'}</h2>
+              <p>You are about to spend <strong>{Number(item.price).toLocaleString('id-ID')} {currencyLabel} points</strong> on {item.name}.</p>
+              <div className="petgame-location-confirmation-actions">
+                <button className="petgame-location-confirmation-positive" type="button" onClick={onConfirmPurchase}>{item.currency === 'attendance' ? 'Confirm redeem' : 'Yes, unlock'}</button>
+                <button className="petgame-location-confirmation-back" type="button" onClick={onCancelPurchase}>Go back</button>
+              </div>
+            </section>
+          </div>
+        )}
     </div>
   );
 }
@@ -1179,6 +1269,7 @@ function PetPointsOverview({ pet, onBack }) {
 
 function AvatarStudioScreen({
   pet,
+  onUiClick,
   mood,
   target,
   parts,
@@ -1243,7 +1334,7 @@ function AvatarStudioScreen({
   }
 
   return (
-    <section className={`petgame-customization-view ${editingAvatar ? 'is-avatar-studio' : 'is-pet-studio'}`} aria-labelledby="petgame-customization-title">
+    <section onClickCapture={(event) => { const button = event.target.closest('button'); if (button && !button.disabled) onUiClick?.(); }} className={`petgame-customization-view ${editingAvatar ? 'is-avatar-studio' : 'is-pet-studio'}`} aria-labelledby="petgame-customization-title">
       <header className="petgame-customization-header">
         <button className="petgame-customization-back" type="button" onClick={onBack}>
           <Icon name="back" size={18} />
