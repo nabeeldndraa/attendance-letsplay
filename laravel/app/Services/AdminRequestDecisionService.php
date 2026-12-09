@@ -12,6 +12,55 @@ use Illuminate\Support\Facades\DB;
 
 class AdminRequestDecisionService
 {
+    public function decideAccount(
+        int $userId,
+        User $admin,
+        string $decision,
+        ?string $note = null
+    ): bool {
+        return DB::transaction(function () use ($userId, $decision, $note) {
+            $user = User::query()
+                ->where('role', 'user')
+                ->lockForUpdate()
+                ->findOrFail($userId);
+
+            if ($user->status_pendaftaran !== 'Diajukan') {
+                return false;
+            }
+
+            $user->status_pendaftaran = $decision;
+            if ($decision === 'Disetujui') {
+                $user->status_akun = 'aktif';
+            }
+            $user->save();
+
+            AdminNotification::query()
+                ->where('sumber_tipe', 'akun')
+                ->where('sumber_id', $user->getKey())
+                ->where('status', 'Diajukan')
+                ->update([
+                    'status' => $decision,
+                    'dibaca_pada' => now(),
+                ]);
+
+            $disetujui = $decision === 'Disetujui';
+            UserNotification::create([
+                'id_user' => $user->getKey(),
+                'kategori' => 'akun',
+                'judul' => $disetujui
+                    ? 'Pendaftaran Akun Disetujui'
+                    : 'Pendaftaran Akun Ditolak',
+                'isi' => $disetujui
+                    ? 'Pendaftaran akun kamu telah disetujui. Silakan login untuk melanjutkan.'
+                    : 'Pendaftaran akun kamu ditolak.'
+                        .($note ? " Catatan admin: {$note}" : ''),
+                'url_tujuan' => url('/login-test'),
+            ]);
+
+            return true;
+        });
+    }
+
     public function decideAttendance(
         int $presensiId,
         User $admin,

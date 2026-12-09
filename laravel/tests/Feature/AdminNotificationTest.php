@@ -60,6 +60,30 @@ class AdminNotificationTest extends TestCase
             ->assertJsonPath('data.0.status', 'menunggu');
     }
 
+    public function test_late_attendance_after_noon_still_requires_admin_confirmation(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-10-28 13:15:00', 'Asia/Jakarta'));
+        $admin = $this->createUser('admin@example.com', 'admin');
+        $participant = $this->createUser('peserta@example.com');
+
+        $this->actingAs($participant)
+            ->postJson('/presensi', [
+                'tipe_kerja' => 'WFH',
+                'latitude_user' => 0,
+                'longitude_user' => 0,
+                'progress_hari_ini' => 'Mengerjakan laporan.',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.status_presensi', 'Terlambat')
+            ->assertJsonPath('data.status_konfirmasi', 'Diajukan');
+
+        $this->assertDatabaseHas('admin_notifications', [
+            'id_admin' => $admin->getKey(),
+            'kategori' => 'keterlambatan',
+            'status' => 'Diajukan',
+        ]);
+    }
+
     public function test_admin_can_approve_or_reject_a_late_attendance_from_its_notification(): void
     {
         $admin = $this->createUser('admin@example.com', 'admin');
@@ -141,6 +165,38 @@ class AdminNotificationTest extends TestCase
         $this->assertStringContainsString('Catatan admin:', $resultNotification->isi);
     }
 
+    public function test_admin_can_approve_a_sick_leave_request(): void
+    {
+        $admin = $this->createUser('admin@example.com', 'admin');
+        $participant = $this->createUser('peserta@example.com');
+
+        $this->actingAs($participant)
+            ->postJson('/presensi/izin', [
+                'jenis' => 'sakit',
+                'keterangan' => 'Demam dan perlu istirahat.',
+            ])
+            ->assertCreated();
+
+        $leaveRequest = LeaveRequest::firstOrFail();
+        $notification = AdminNotification::where('id_admin', $admin->getKey())
+            ->where('sumber_tipe', 'izin')
+            ->firstOrFail();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.notifikasi.keputusan', [
+                'id' => $notification->getKey(),
+                'action' => 'setujui',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('status', 'Disetujui');
+
+        $this->assertSame('Disetujui', $leaveRequest->fresh()->status);
+        $this->assertDatabaseHas('user_notifications', [
+            'id_user' => $participant->getKey(),
+            'judul' => 'Pengajuan Izin Disetujui',
+        ]);
+    }
+
     public function test_leave_request_cannot_be_submitted_after_attendance_or_more_than_once_per_day(): void
     {
         $participant = $this->createUser('peserta@example.com');
@@ -211,7 +267,7 @@ class AdminNotificationTest extends TestCase
         $this->assertSame('Diajukan', $leaveRequest->fresh()->status);
     }
 
-    public function test_public_registration_creates_an_informational_account_notification(): void
+    public function test_public_registration_requires_admin_approval_before_login(): void
     {
         $admin = $this->createUser('admin@example.com', 'admin');
 
@@ -227,10 +283,117 @@ class AdminNotificationTest extends TestCase
             'password_confirmation' => 'password123',
         ])->assertRedirect('/login-test');
 
+        $participant = User::where('email', 'peserta-baru@example.com')->firstOrFail();
+        $notification = AdminNotification::where('id_admin', $admin->getKey())
+            ->where('sumber_tipe', 'akun')
+            ->where('sumber_id', $participant->getKey())
+            ->firstOrFail();
+
+        $this->assertSame('nonaktif', $participant->status_akun);
+        $this->assertSame('Diajukan', $participant->status_pendaftaran);
+        $this->assertSame('Diajukan', $notification->status);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.data-user.status', $participant->getKey()))
+            ->assertRedirect(route('admin.data-user'))
+            ->assertSessionHas('error');
+
+        $this->assertSame('nonaktif', $participant->fresh()->status_akun);
+
+        $this->post('/login', [
+            'email' => $participant->email,
+            'password' => 'password123',
+        ])->assertSessionHasErrors([
+            'login' => 'Pendaftaran akun sedang menunggu persetujuan admin.',
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.notifikasi.keputusan', [
+                'id' => $notification->getKey(),
+                'action' => 'setujui',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('status', 'Disetujui');
+
+        $this->assertSame('aktif', $participant->fresh()->status_akun);
+        $this->assertSame('Disetujui', $participant->fresh()->status_pendaftaran);
+
+        $this->post('/login', [
+            'email' => $participant->email,
+            'password' => 'password123',
+        ])->assertRedirect('/dashboard-test');
+    }
+
+    public function test_rejected_public_registration_stays_blocked_from_login(): void
+    {
+        $admin = $this->createUser('admin@example.com', 'admin');
+
+        $this->post('/register', [
+            'nama' => 'Peserta Ditolak',
+            'asal_instansi' => 'Universitas Contoh',
+            'bidang_magang_select' => 'Programmer',
+            'tanggal_mulai' => '2026-10-26',
+            'tanggal_selesai' => '2026-10-30',
+            'no_wa' => '081234567890',
+            'email' => 'ditolak@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/login-test');
+
+        $participant = User::where('email', 'ditolak@example.com')->firstOrFail();
+        $notification = AdminNotification::where('id_admin', $admin->getKey())
+            ->where('sumber_tipe', 'akun')
+            ->where('sumber_id', $participant->getKey())
+            ->firstOrFail();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.notifikasi.keputusan', [
+                'id' => $notification->getKey(),
+                'action' => 'tolak',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('status', 'Ditolak');
+
+        $this->assertSame('nonaktif', $participant->fresh()->status_akun);
+        $this->assertSame('Ditolak', $participant->fresh()->status_pendaftaran);
+
+        $this->post('/login', [
+            'email' => $participant->email,
+            'password' => 'password123',
+        ])->assertSessionHasErrors([
+            'login' => 'Pendaftaran akun ditolak. Silakan hubungi administrator.',
+        ]);
+    }
+
+    public function test_admin_created_accounts_remain_active_without_registration_approval(): void
+    {
+        $admin = $this->createUser('admin@example.com', 'admin');
+
+        $this->actingAs($admin)
+            ->post(route('admin.data-user.store'), [
+                'nama' => 'Peserta Admin',
+                'asal_instansi' => 'Universitas Contoh',
+                'bidang_magang_select' => 'Programmer',
+                'tanggal_mulai' => '2026-10-26',
+                'tanggal_selesai' => '2026-10-30',
+                'no_wa' => '081234567890',
+                'email' => 'peserta-admin@example.com',
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+            ])
+            ->assertRedirect(route('admin.data-user'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'peserta-admin@example.com',
+            'status_akun' => 'aktif',
+            'status_pendaftaran' => 'Disetujui',
+        ]);
+
         $this->assertDatabaseHas('admin_notifications', [
             'id_admin' => $admin->getKey(),
             'kategori' => 'akun',
             'judul' => 'Akun Intern Baru',
+            'status' => null,
         ]);
     }
 

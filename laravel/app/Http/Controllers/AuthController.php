@@ -40,10 +40,22 @@ class AuthController extends Controller
                 ->withInput();
         }
 
-        if ($user->status_akun !== 'aktif') {
+        if ($user->status_pendaftaran === 'Diajukan') {
             return back()
                 ->withErrors([
-                    'login' => 'Akun tidak aktif.',
+                    'login' => 'Pendaftaran akun sedang menunggu persetujuan admin.',
+                ])
+                ->withInput();
+        }
+
+        if ($user->status_akun !== 'aktif') {
+            $message = $user->status_pendaftaran === 'Ditolak'
+                ? 'Pendaftaran akun ditolak. Silakan hubungi administrator.'
+                : 'Akun tidak aktif.';
+
+            return back()
+                ->withErrors([
+                    'login' => $message,
                 ])
                 ->withInput();
         }
