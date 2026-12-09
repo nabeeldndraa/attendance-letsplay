@@ -165,6 +165,7 @@ export default function BoardScreen({
           stepCount={stepCount}
           locations={locations}
           selectedId={selectedId}
+          soundEnabled={soundEnabled}
           onSelectLocation={selectLocation}
         />
       </div>

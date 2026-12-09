@@ -1,7 +1,45 @@
+import { zzfx } from 'zzfx';
+
 let audioContext;
 let backgroundMusic;
 let backgroundMusicUrl;
 const soundFiles = new Map();
+const zzfxCuePlayback = new Map();
+const ZZFX_CUES = {
+  select: [
+    [0.12,, 600, 0.001, 0.01, 0.032, 1, 1.65, 1],
+    [0.12,, 635, 0.001, 0.01, 0.032, 1, 1.65, -1],
+    [0.12,, 575, 0.001, 0.01, 0.032, 1, 1.65, 2],
+  ],
+  toggle: [
+    [0.12,, 510, 0.001, 0.012, 0.038, 1, 1.6, -2],
+    [0.12,, 545, 0.001, 0.012, 0.038, 1, 1.6, 2],
+  ],
+  save: [
+    [0.15,, 640, 0.001, 0.018, 0.052, 1, 1.7, 3],
+    [0.15,, 680, 0.001, 0.018, 0.052, 1, 1.7, -2],
+    [0.15,, 610, 0.001, 0.018, 0.052, 1, 1.7, 2],
+  ],
+  'leaderboard-switch': [
+    [0.12,, 535, 0.001, 0.012, 0.036, 1, 1.6, 2],
+    [0.12,, 570, 0.001, 0.012, 0.036, 1, 1.6, -2],
+  ],
+  'customize-tab': [
+    [0.1,, 460, 0.001, 0.01, 0.03, 1, 1.6, -2],
+    [0.1,, 490, 0.001, 0.01, 0.03, 1, 1.6, 1],
+    [0.1,, 440, 0.001, 0.01, 0.03, 1, 1.6, 2],
+  ],
+  'customize-option': [
+    [0.12,, 660, 0.001, 0.012, 0.034, 1, 1.7, 2],
+    [0.12,, 695, 0.001, 0.012, 0.034, 1, 1.7, -2],
+    [0.12,, 630, 0.001, 0.012, 0.034, 1, 1.7, 1],
+  ],
+  'board-trail': [
+    [0.1,, 400, 0.001, 0.01, 0.03, 1, 1.55, 1],
+    [0.1,, 425, 0.001, 0.01, 0.03, 1, 1.55, -1],
+    [0.1,, 380, 0.001, 0.01, 0.03, 1, 1.55, 2],
+  ],
+};
 
 export function readSoundPreference() {
   return window.localStorage.getItem('petgame-sound') !== 'off';
@@ -59,6 +97,24 @@ export function playSoundCue(cue, enabled) {
     sound.play().catch((error) => {
       console.warn(`[petgame] Could not play the "${cue}" sound asset.`, error);
     });
+    return;
+  }
+
+  const zzfxParams = ZZFX_CUES[cue];
+  if (zzfxParams) {
+    const now = Date.now();
+    const previous = zzfxCuePlayback.get(cue) || { nextVariant: 0, lastPlayedAt: 0 };
+    if (now - previous.lastPlayedAt < 110) return;
+    const params = zzfxParams[previous.nextVariant % zzfxParams.length];
+    zzfxCuePlayback.set(cue, {
+      nextVariant: previous.nextVariant + 1,
+      lastPlayedAt: now,
+    });
+    try {
+      zzfx(...params);
+    } catch (error) {
+      console.warn(`[petgame] Could not play the "${cue}" ZZFX cue.`, error);
+    }
     return;
   }
 

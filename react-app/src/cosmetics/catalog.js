@@ -28,7 +28,12 @@ export const COSMETIC_CATALOG = [
   {"id": "pet-corak-2", "name": "Warm Pattern", "description": "A body pattern for your pet.", "target": "pet", "category": "Corak", "slot": "pattern", "asset": "pet/patterns/corak-pet-2.svg", "price": 30, "currency": "lp", "rarity": "common"},
   {"id": "pet-corak-3", "name": "Cool Pattern", "description": "A body pattern for your pet.", "target": "pet", "category": "Corak", "slot": "pattern", "asset": "pet/patterns/corak-pet-3.svg", "price": 35, "currency": "lp", "rarity": "common"},
   {"id": "pet-corak-4", "name": "Playful Pattern", "description": "A body pattern for your pet.", "target": "pet", "category": "Corak", "slot": "pattern", "asset": "pet/patterns/corak-pet-4.svg", "price": 40, "currency": "lp", "rarity": "common"},
-  {"id": "pet-corak-5", "name": "Bold Pattern", "description": "A body pattern for your pet.", "target": "pet", "category": "Corak", "slot": "pattern", "asset": "pet/patterns/corak-pet-5.svg", "price": 45, "currency": "lp", "rarity": "common"}
+  {"id": "pet-corak-5", "name": "Bold Pattern", "description": "A body pattern for your pet.", "target": "pet", "category": "Corak", "slot": "pattern", "asset": "pet/patterns/corak-pet-5.svg", "price": 45, "currency": "lp", "rarity": "common"},
+  {"id": "pet-clothes-special-1", "name": "Special Clothes", "description": "A rare Special-tier outfit for your pet.", "target": "pet", "category": "Clothes", "slot": "outfit", "asset": "pet/clothes/clothes-pet-SPECIAL-1.svg", "price": 75, "currency": "lp", "rarity": "special"},
+  {"id": "pet-corak-special-1", "name": "Special Pattern", "description": "A rare Special-tier pattern for your pet.", "target": "pet", "category": "Corak", "slot": "pattern", "asset": "pet/patterns/corak-pet-SPECIAL-1.svg", "price": 75, "currency": "lp", "rarity": "special"},
+  {"id": "pet-hats-special-1", "name": "Special Hat", "description": "A rare Special-tier hat for your pet.", "target": "pet", "category": "Hats", "slot": "headwear", "asset": "pet/hats/hat-pet-SPECIAL-1.svg", "price": 75, "currency": "lp", "rarity": "special"},
+  {"id": "pet-eyes-special-1", "name": "Special Eyes", "description": "A rare Special-tier eye style for your pet.", "target": "pet", "category": "Eyes", "slot": "eyes", "asset": "pet/eyes/eyes-pet-SPECIAL-1.svg", "price": 75, "currency": "lp", "rarity": "special"},
+  {"id": "pet-accessories-special-1", "name": "Special Accessory", "description": "A rare Special-tier accessory for your pet.", "target": "pet", "category": "Accessories", "slot": "accessory", "asset": "pet/accessories/accessory-pet-SPECIAL-1.svg", "price": 75, "currency": "lp", "rarity": "special"}
 ];
 
 

@@ -1369,7 +1369,9 @@
 }
 
 .petgame-rank-view {
-  max-width: 740px;
+  width: 100%;
+  max-width: 1120px;
+  box-sizing: border-box;
   margin: 0 auto;
 }
 
@@ -4090,6 +4092,32 @@
   color: var(--red);
 }
 .petgame-name-field.is-static { border-bottom-color: transparent; }
+.petgame-name-field.petgame-avatar-name-field {
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+.petgame-avatar-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 16px;
+}
+.petgame-avatar-profile-meta span {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.petgame-avatar-profile-meta small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.petgame-avatar-profile-meta strong { color: var(--ink); font-weight: 700; }
 .petgame-name-text {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -8408,5 +8436,707 @@ html, body, #root {
   .petgame-item-confirmation {
     width: min(100%, 380px);
     padding: 20px 16px 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .petgame-pet-view:not(.drawer-open) .petgame-pet-stage {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: clamp(440px, 46dvh, 540px) !important;
+    min-height: clamp(440px, 46dvh, 540px) !important;
+  }
+  .petgame-pet-view:not(.drawer-open) {
+    flex: 0 0 auto !important;
+    height: auto !important;
+  }
+  .petgame-pet-stage > .petgame-pet-caption {
+    position: relative !important;
+    inset: auto !important;
+    align-self: center;
+    margin: 8px auto 4px !important;
+    z-index: 2;
+  }
+
+  .petgame-care {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .petgame-care-button {
+    width: 100% !important;
+    max-width: none !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  .petgame-care {
+    position: relative !important;
+    z-index: 3 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: clamp(16px, 2.5dvh, 24px) auto 8px !important;
+    gap: clamp(7px, 2vw, 11px) !important;
+  }
+  .petgame-care-heading {
+    position: relative;
+    z-index: 3;
+    margin: 0 0 4px !important;
+    line-height: 1.2;
+  }
+  .petgame-care-button {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 8px 5px !important;
+    justify-self: stretch;
+  }
+  .petgame-care-icon {
+    width: clamp(38px, 10vw, 46px) !important;
+    height: clamp(38px, 10vw, 46px) !important;
+  }
+}
+
+/* Keep the action row anchored over the drawer while the pet stage uses the remaining height. */
+.petgame-pet-view:not(.drawer-open) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+.petgame-pet-view:not(.drawer-open) .petgame-pet-card {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+.petgame-pet-view:not(.drawer-open) .petgame-pet-stage {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: clamp(240px, 36vh, 440px) !important;
+}
+.petgame-pet-stage > .petgame-artwork {
+  width: clamp(190px, 30vw, 300px);
+  max-width: 68%;
+}
+.petgame-care {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 10px auto 10px !important;
+}
+.petgame-care-button {
+  width: 100% !important;
+  max-width: none !important;
+  aspect-ratio: 1 / 1 !important;
+}
+@media (max-width: 767px) {
+  .petgame-pet-view:not(.drawer-open) .petgame-pet-stage {
+    min-height: clamp(220px, 36dvh, 440px) !important;
+  }
+  .petgame-pet-stage > .petgame-artwork {
+    width: min(60vw, 250px) !important;
+    max-width: 70% !important;
+  }
+  .petgame-care {
+    margin: 8px auto !important;
+  }
+}
+
+/* Center the complete pet column on the same axis across emulated and narrow viewports. */
+.petgame-content-pet {
+  padding-inline: 12px !important;
+}
+.petgame-pet-view:not(.drawer-open) {
+  width: min(100%, 760px) !important;
+  align-self: center !important;
+  margin-inline: auto !important;
+}
+.petgame-pet-card,
+.petgame-pet-stage,
+.petgame-care {
+  width: 100% !important;
+  margin-inline: auto !important;
+}
+.petgame-pet-card-header {
+  width: 100%;
+  box-sizing: border-box;
+}
+.petgame-pet-header-actions {
+  right: clamp(12px, 2.4vw, 20px);
+}
+.petgame-mood {
+  width: 100%;
+  box-sizing: border-box;
+  padding-inline: clamp(12px, 2.4vw, 24px);
+}
+.petgame-status {
+  width: calc(100% - clamp(24px, 5vw, 48px));
+  max-width: 680px;
+}
+
+.petgame-section-heading:has(.petgame-rank-mode-menu) {
+  align-items: center;
+}
+.petgame-rank-mode-menu {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+}
+.petgame-rank-mode-trigger {
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(51, 6, 2, .06);
+  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+.petgame-rank-mode-trigger:hover {
+  background: #fff3ef;
+  box-shadow: 0 3px 0 rgba(51, 6, 2, .1);
+  transform: translateY(-1px);
+}
+.petgame-rank-mode-trigger[aria-expanded="true"] {
+  border-color: #d8685d;
+  background: #fff3ef;
+}
+.petgame-rank-mode-popover {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  width: min(280px, calc(100vw - 32px));
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid #edc9c1;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(62, 16, 11, .18);
+}
+.petgame-rank-mode-popover button {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #fff;
+  color: #431612;
+  text-align: left;
+  cursor: pointer;
+}
+.petgame-rank-mode-popover button:hover,
+.petgame-rank-mode-popover button[aria-pressed="true"] {
+  border-color: #f0c4bc;
+  background: #fff1ed;
+}
+.petgame-rank-mode-popover button > svg {
+  color: var(--red);
+}
+.petgame-rank-mode-popover button > span {
+  display: grid;
+  gap: 2px;
+}
+.petgame-rank-mode-popover button strong {
+  font-size: 12px;
+}
+.petgame-rank-mode-popover button small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.petgame-rank-unavailable {
+  display: flex;
+  max-width: 740px;
+  align-items: center;
+  gap: 12px;
+  margin: 18px auto;
+  padding: 17px;
+  border: 1px solid #edc9c1;
+  border-radius: 16px;
+  background: linear-gradient(110deg, #fff, #fff1ed);
+  color: #431612;
+}
+.petgame-rank-unavailable-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 13px;
+  background: #c91f25;
+  color: white;
+}
+.petgame-rank-unavailable strong {
+  font-size: 13px;
+}
+.petgame-rank-unavailable p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Blend the red attendance-board reference into the existing avatar leaderboard. */
+.petgame-rank-board {
+  padding: clamp(22px, 4vw, 38px) clamp(12px, 2.4vw, 24px) 20px !important;
+  border: 1px solid #8e0b12;
+  background: linear-gradient(160deg, #bd171d 0%, #a70d13 58%, #8e080e 100%);
+  box-shadow: 0 8px 22px rgba(118, 12, 16, .2);
+}
+.petgame-podium {
+  min-height: 306px !important;
+  align-items: flex-end;
+  gap: clamp(8px, 2.2vw, 20px);
+  margin-bottom: 24px !important;
+  padding: 26px 4px 0 !important;
+}
+.petgame-podium-player {
+  position: relative;
+  display: flex;
+  width: min(31%, 280px);
+  height: 238px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 28px 10px 12px;
+  border: 2px solid #8a080e;
+  border-radius: 18px 18px 15px 15px;
+  background: linear-gradient(180deg, #fff 0%, #fffdfa 100%);
+  box-shadow: 0 8px 0 rgba(75, 4, 8, .35);
+  text-align: center;
+}
+.petgame-podium-player.podium-1 {
+  height: 276px;
+  padding: 48px 12px 13px;
+  border: 3px solid #76070c;
+  border-radius: 20px 20px 16px 16px;
+  background: linear-gradient(180deg, #fff 0%, #fff9f5 100%);
+  box-shadow: 0 10px 0 rgba(75, 4, 8, .4);
+}
+.petgame-podium-player.podium-3 {
+  height: 222px;
+}
+.petgame-podium-block {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  place-items: center;
+  transform: translateX(-50%);
+  border: 3px solid #77070c;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #da242b, #b80f17);
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(91, 4, 8, .24);
+  font-size: 21px;
+  text-align: center;
+}
+.petgame-podium-player.podium-1 .petgame-podium-block {
+  top: -22px;
+  width: 58px;
+  height: 58px;
+  border-color: #7e080d;
+  background: #fff;
+  color: #8e0b12;
+  font-size: 26px;
+}
+.petgame-podium-leader-highlight {
+  min-height: 19px;
+  margin: 0 0 1px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffe6a9;
+  color: #70220d !important;
+  font-size: 8px !important;
+}
+.petgame-player-avatar,
+.petgame-player-avatar:not(.is-custom-avatar),
+.petgame-podium-player.podium-1 .petgame-player-avatar {
+  width: clamp(48px, 6vw, 62px);
+  height: clamp(48px, 6vw, 62px);
+  border: 3px solid #f3c8bf;
+  background: #fff0ec;
+  box-shadow: 0 0 0 3px rgba(199, 31, 37, .1);
+}
+.petgame-podium-player.podium-1 .petgame-player-avatar {
+  border-color: #e4b243;
+  box-shadow: 0 0 0 4px rgba(236, 183, 75, .2);
+}
+.petgame-podium-player > strong {
+  max-width: 100%;
+  color: #251a19;
+  font-size: clamp(10px, 1.15vw, 15px);
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+.petgame-podium-player > .petgame-podium-role {
+  color: #685856;
+  font-size: 10px;
+}
+.petgame-podium-player > .petgame-podium-score {
+  max-width: 100%;
+  margin-top: 3px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #e92329;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.petgame-rank-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 13px;
+  border-radius: 15px;
+  background: #fff;
+}
+.petgame-position-heading {
+  box-sizing: border-box;
+  width: 100%;
+  grid-template-columns: 54px minmax(0, 1fr) 94px;
+  padding-inline: 8px;
+  border-top: 0;
+  border-bottom: 2px solid #f1d4ce;
+  color: #7e1116;
+  font-size: 9px;
+}
+.petgame-rank-list {
+  box-sizing: border-box;
+  width: 100%;
+  gap: 0;
+  padding: 0 !important;
+}
+.petgame-rank-row {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  grid-template-columns: 54px minmax(0, 1fr) 94px;
+  padding-inline: 8px;
+  border: 0;
+  border-bottom: 1px solid #f4deda;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+.petgame-rank-row:nth-child(even) {
+  background: #fff9f7;
+}
+.petgame-rank-row.is-you {
+  border-color: #eab9b1;
+  background: #fff0ec;
+  box-shadow: inset 4px 0 #c91f25;
+}
+.petgame-rank-number {
+  width: 38px;
+  height: 38px;
+  justify-self: center;
+  border-radius: 9px;
+  background: #b31119;
+  color: white;
+  font-size: 13px;
+}
+.petgame-rank-points {
+  color: #bd171d;
+  font-weight: 900;
+  text-align: right;
+}
+.petgame-rank-points small {
+  color: #78514c;
+  font-weight: 700;
+}
+.petgame-rank-points .petgame-rank-attendance-points {
+  display: block;
+  color: #7e1116;
+  font-size: 9px;
+  font-weight: 850;
+}
+.petgame-rank-player-icon {
+  border: 2px solid #f0c4bc;
+  border-radius: 50%;
+  background: #fff0ec;
+}
+.petgame-rank-caption {
+  color: rgba(255,255,255,.82);
+}
+.petgame-position-heading.is-attendance,
+.petgame-rank-list.is-attendance {
+  min-width: 740px;
+}
+.petgame-position-heading.is-attendance,
+.petgame-rank-list.is-attendance .petgame-rank-row {
+  grid-template-columns: 42px minmax(180px, 2fr) minmax(100px, .95fr) repeat(4, minmax(72px, .75fr));
+  gap: 7px;
+}
+.petgame-position-heading.is-attendance > span:first-child,
+.petgame-position-heading.is-attendance > span:nth-child(n + 3),
+.petgame-rank-metric {
+  text-align: center;
+}
+.petgame-rank-metric {
+  color: #522b28;
+  font-size: 11px;
+  font-weight: 750;
+}
+@media (max-width: 560px) {
+  .petgame-rank-unavailable {
+    align-items: flex-start;
+    margin-inline: 0;
+    padding: 13px;
+  }
+  .petgame-podium {
+    min-height: 254px !important;
+    gap: 7px;
+    margin-bottom: 17px !important;
+    padding-inline: 0 !important;
+  }
+  .petgame-podium-player {
+    width: 31%;
+    height: 202px;
+    gap: 7px;
+    padding: 27px 5px 10px;
+  }
+  .petgame-podium-player.podium-1 {
+    height: 238px;
+    padding: 48px 5px 10px;
+  }
+  .petgame-podium-player.podium-3 {
+    height: 190px;
+  }
+  .petgame-player-avatar,
+  .petgame-player-avatar:not(.is-custom-avatar),
+  .petgame-podium-player.podium-1 .petgame-player-avatar {
+    width: 43px;
+    height: 43px;
+  }
+  .petgame-podium-player.podium-1 .petgame-player-avatar {
+    width: 49px;
+    height: 49px;
+  }
+  .petgame-podium-player > .petgame-podium-score {
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+  .petgame-rank-table-scroll {
+    padding: 8px;
+  }
+}
+
+.petgame-podium-player > *:not(.petgame-podium-riser) {
+  z-index: 2;
+}
+.petgame-podium-block {
+  transform: translateX(-50%);
+  transform-origin: center;
+  animation: petgame-podium-grow 780ms cubic-bezier(.16, .9, .25, 1) both;
+}
+.podium-2 .petgame-podium-block { animation-delay: 80ms; }
+.podium-1 .petgame-podium-block { animation-delay: 190ms; }
+.podium-3 .petgame-podium-block { animation-delay: 280ms; }
+@keyframes petgame-podium-grow {
+  0% { opacity: .35; transform: translateX(-50%) scale(.12) translateY(8px); }
+  75% { opacity: 1; transform: translateX(-50%) scale(1.06) translateY(-2px); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}
+.petgame-podium-player.podium-1 {
+  isolation: isolate;
+  border-color: #b88925;
+  background: linear-gradient(180deg, #fff5cf 0%, #fffaf0 58%, #fffdf6 100%);
+  box-shadow: 0 10px 0 rgba(112, 78, 10, .25), 0 0 22px rgba(232, 190, 75, .24);
+}
+.petgame-podium-player.podium-1::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: auto;
+  clip-path: inset(0 round 18px);
+  border-radius: inherit;
+  background: linear-gradient(112deg, transparent 35%, rgba(255,255,255,.2) 43%, rgba(255,255,255,.96) 50%, rgba(255,231,144,.88) 54%, transparent 63%);
+  background-size: 250% 100%;
+  background-position: 140% 0;
+  content: '';
+  pointer-events: none;
+  animation: petgame-podium-glint 4.4s ease-in-out infinite;
+}
+.petgame-podium-riser {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 38%;
+  border-top: 2px solid rgba(174, 22, 27, .3);
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(180deg, rgba(237, 114, 105, .12), rgba(191, 20, 27, .34));
+  transform: scaleY(0);
+  transform-origin: bottom;
+  pointer-events: none;
+  animation: petgame-podium-riser-rise 820ms cubic-bezier(.16, .9, .25, 1) both;
+}
+.petgame-podium-player.podium-2 .petgame-podium-riser {
+  height: 46%;
+  animation-delay: 80ms;
+}
+.petgame-podium-player.podium-1 .petgame-podium-riser {
+  height: 70%;
+  border-color: rgba(165, 118, 22, .45);
+  background: linear-gradient(180deg, rgba(255, 231, 154, .22), rgba(197, 149, 38, .48));
+  animation-delay: 190ms;
+}
+.petgame-podium-player > span.petgame-podium-score {
+  color: #fff;
+}
+.petgame-podium-player.podium-3 .petgame-podium-riser {
+  height: 34%;
+  animation-delay: 280ms;
+}
+@keyframes petgame-podium-riser-rise {
+  0% { opacity: .4; transform: scaleY(0); }
+  75% { opacity: 1; transform: scaleY(1.06); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+@keyframes petgame-podium-glint {
+  0%, 58% { background-position: 140% 0; opacity: .35; }
+  64% { opacity: 1; }
+  100% { background-position: -140% 0; opacity: .5; }
+}
+.petgame-podium-player > .petgame-podium-division,
+.petgame-podium-player > .petgame-podium-subcategory {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.petgame-podium-player > .petgame-podium-division {
+  margin-top: 1px;
+  color: #7e1116;
+  font-size: 9px;
+  font-weight: 900;
+}
+.petgame-podium-player > .petgame-podium-subcategory {
+  color: #685856;
+  font-size: 8px;
+  font-weight: 700;
+}
+.petgame-rank-division {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+.petgame-rank-division strong,
+.petgame-rank-division small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.petgame-rank-division strong {
+  color: #4a211e;
+  font-size: 10px;
+  font-weight: 850;
+}
+.petgame-rank-division small {
+  color: #78514c;
+  font-size: 9px;
+  font-weight: 650;
+}
+.petgame-rank-points {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.petgame-rank-score {
+  white-space: nowrap;
+}
+.petgame-rank-points .petgame-rank-attendance-points {
+  width: 100%;
+  padding-top: 3px;
+  border-top: 1px solid #e8c9c3;
+  text-align: right;
+  white-space: nowrap;
+}
+.petgame-position-heading,
+.petgame-rank-row {
+  grid-template-columns: 42px minmax(140px, 1.1fr) minmax(145px, 1fr) minmax(150px, .9fr);
+  gap: 8px;
+}
+.petgame-position-heading > span:nth-child(3) {
+  text-align: left;
+}
+.petgame-position-heading > span:nth-child(4) {
+  text-align: right;
+}
+.petgame-position-heading.is-attendance,
+.petgame-rank-list.is-attendance {
+  width: max(100%, 900px);
+  min-width: 900px;
+}
+.petgame-position-heading.is-attendance,
+.petgame-rank-list.is-attendance .petgame-rank-row {
+  grid-template-columns: 42px minmax(155px, 1.35fr) minmax(145px, 1.2fr) minmax(100px, .9fr) repeat(4, minmax(72px, .75fr));
+}
+.petgame-position-heading.is-attendance > span:nth-child(3) {
+  text-align: left;
+}
+.petgame-position-heading.is-attendance > span:nth-child(4) {
+  text-align: center;
+}
+.petgame-position-heading.is-attendance > span:nth-child(n + 5),
+.petgame-rank-list.is-attendance .petgame-rank-metric {
+  text-align: center;
+}
+.petgame-position-heading.is-attendance {
+  padding-inline: 8px;
+}
+.petgame-rank-list.is-attendance {
+  margin: 0;
+}
+.petgame-rank-list.is-attendance .petgame-rank-row {
+  padding-inline: 8px;
+}
+.petgame-rank-table-scroll {
+  box-sizing: border-box;
+  width: 100%;
+}
+html {
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+}
+* {
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+  scrollbar-gutter: auto !important;
+}
+*::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+}
+*::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+*::-webkit-scrollbar-thumb {
+  border: 0 !important;
+  background: transparent !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .petgame-podium-player.podium-1::after,
+  .petgame-podium-riser,
+  .petgame-podium-block {
+    animation: none;
+  }
+  .petgame-podium-player.podium-1::after {
+    background-position: 0 0;
+    opacity: .7;
+  }
+  .petgame-podium-riser {
+    opacity: 1;
+    transform: scaleY(1);
   }
 }
