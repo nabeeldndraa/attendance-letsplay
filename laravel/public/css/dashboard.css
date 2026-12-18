@@ -1096,3 +1096,245 @@ a.bell-btn {
         transition: none !important;
     }
 }
+
+/* =========================================================
+   BOTTOM BAR LEBIH KECIL (HP)
+   Tempel paling bawah file dashboard.css.
+========================================================= */
+
+@media (max-width: 768px) {
+    .sidebar {
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .menu a {
+        gap: 2px;
+        padding: 3px 2px;
+        font-size: 9px;
+        line-height: 1.15;
+    }
+
+    .ico {
+        width: 19px;
+        height: 19px;
+    }
+
+    .nav-badge {
+        min-width: 13px;
+        height: 13px;
+        padding: 0 3px;
+        font-size: 8px;
+    }
+
+    /* ruang di bawah halaman ikut mengecil agar konten tidak tertutup */
+    .main {
+        padding-bottom: 62px;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Header merah */
+    .topbar {
+        height: 84px;
+        padding: 0 14px;
+    }
+
+    .topbar-logo {
+        width: 52px;
+    }
+
+    .bell-btn {
+        width: 30px;
+        height: 30px;
+    }
+
+    .bell-btn svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .topbar-divider {
+        height: 24px;
+    }
+
+    .avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    .avatar svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .user-name {
+        font-size: 12px;
+    }
+
+    .user-role {
+        font-size: 10.5px;
+    }
+
+    /* Konten */
+    .content {
+        padding: 14px 12px 20px;
+    }
+
+    /* Hero "Good Afternoon" */
+    .hero {
+        --art-w: clamp(96px, 30vw, 150px);
+        padding: 12px 12px 0;
+        gap: 6px;
+        border-radius: 16px;
+    }
+
+    .hero-text {
+        padding-bottom: 12px;
+    }
+
+    .hero h1 {
+        font-size: 17px;
+        line-height: 1.2;
+    }
+
+    .hero-sub {
+        margin-top: 6px;
+        font-size: 12px;
+    }
+
+    .hero-date {
+        margin-top: 8px;
+        gap: 6px;
+        font-size: 11px;
+    }
+
+    .hero-date svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* Kartu statistik */
+    .stats {
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .stat {
+        padding: 9px 10px;
+        gap: 8px;
+        border-radius: 14px;
+    }
+
+    .stat--top {
+        gap: 4px;
+        padding: 9px 10px;
+    }
+
+    .stat-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .stat-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+    }
+
+    .stat-value,
+    .stat:not(.stat--top) .stat-value {
+        font-size: 22px;
+    }
+
+    .stat-sub {
+        font-size: 9.5px;
+    }
+
+    /* Presensi terakhir */
+    .bottom-row {
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .last-card {
+        padding: 12px 14px 14px;
+        border-radius: 16px;
+    }
+
+    .last-head {
+        margin-bottom: 10px;
+    }
+
+    .last-head h2 {
+        font-size: 15px;
+    }
+
+    .badge {
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-size: 11px;
+    }
+
+    .last-body {
+        gap: 10px;
+    }
+
+    .date-box {
+        min-width: 76px;
+        padding: 8px 10px;
+        border-radius: 12px;
+    }
+
+    .date-day,
+    .date-month {
+        font-size: 12px;
+    }
+
+    .date-num {
+        font-size: 26px;
+    }
+
+    .last-details {
+        gap: 7px;
+    }
+
+    .last-details li {
+        gap: 8px;
+        font-size: 11.5px;
+    }
+
+    .last-details li svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .btn-outline {
+        padding: 9px;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    /* Kartu pet */
+    .pet-card {
+        min-height: 140px;
+        padding: 14px 14px;
+        border-radius: 16px;
+    }
+
+    .pet-card h2 {
+        font-size: 16px;
+    }
+
+    .pet-card p {
+        font-size: 11.5px;
+    }
+
+    .btn-pet {
+        padding: 9px 22px;
+        border-radius: 7px;
+        font-size: 12.5px;
+    }
+}

@@ -1118,3 +1118,154 @@
         bottom: 32px;
     }
 }
+
+/* =========================================================
+   TAMPILAN LEBIH RINGKAS (tempel paling bawah file)
+========================================================= */
+
+/* Pesan hanya preview: maksimal 2 baris, sisanya "..."
+   (teks lengkap tetap muncul di pop-up saat item diklik) */
+.notif-item__desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.notif-item__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+/* Ukuran lebih kecil khusus layar HP */
+@media (max-width: 768px) {
+    /* Kolom cari, urutan, dan tombol filter */
+    .notif-tools {
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .notif-search,
+    .notif-sort {
+        height: 40px;
+        border-radius: 8px;
+    }
+
+    .notif-sort {
+        flex: 0 0 104px;
+    }
+
+    .notif-search__ico {
+        left: 12px;
+        width: 18px;
+        height: 18px;
+    }
+
+    .notif-search input {
+        padding: 0 10px 0 38px;
+        font-size: 12.5px;
+    }
+
+    .notif-sort__btn {
+        padding: 0 8px 0 12px;
+        font-size: 12.5px;
+    }
+
+    .notif-sort__chev {
+        width: 16px;
+        height: 16px;
+    }
+
+    .notif-filter-btn {
+        flex: 0 0 40px;
+        height: 40px;
+        border-radius: 8px;
+    }
+
+    .notif-filter-btn .notif-ico {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* Kartu notifikasi */
+    .notif-list {
+        gap: 10px;
+    }
+
+    .notif-item {
+        grid-template-columns: 40px minmax(0, 1fr) 16px;
+        column-gap: 12px;
+        row-gap: 2px;
+        padding: 11px 12px 10px;
+        border-radius: 12px;
+    }
+
+    .notif-item .notif-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .notif-item .notif-icon .notif-ico {
+        width: 20px;
+        height: 20px;
+    }
+
+    .notif-item__title {
+        padding-right: 14px;
+        font-size: 13.5px;
+        line-height: 1.3;
+    }
+
+    .notif-item__desc {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    /* Jenis notifikasi dan tanggal: kecil & tidak menumpuk */
+    .notif-item .notif-chip {
+        margin-top: 4px;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-size: 10px;
+    }
+
+    .notif-item__time {
+        margin-top: 4px;
+        padding-left: 8px;
+        font-size: 10.5px;
+    }
+
+    .notif-item__chev {
+        width: 16px;
+        height: 16px;
+    }
+
+    .notif-dot {
+        top: 12px;
+        right: 12px;
+        width: 7px;
+        height: 7px;
+    }
+
+    /* Footer + pagination */
+    .notif-foot {
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .notif-foot__info {
+        font-size: 11.5px;
+    }
+
+    .notif-page {
+        min-width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+}
