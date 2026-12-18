@@ -21,9 +21,20 @@
         <symbol id="tp-tick" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
     </svg>
 
-    <x-page-hero title="Tambah Point User"
-                 subtitle="Beri poin tambahan kepada peserta magang yang mengikuti event tertentu."
-                 :back="route('admin.dashboard')" />
+    <div class="tp-head">
+        <div class="tp-head-main">
+            <x-page-hero title="Tambah Point User"
+                        subtitle="Beri poin tambahan kepada peserta magang yang mengikuti event tertentu."
+                        :back="route('admin.dashboard')" />
+        </div>
+
+        @if (\Illuminate\Support\Facades\Route::has('admin.history-point'))
+            <a href="{{ route('admin.history-point') }}" class="tp-btn tp-btn--history">
+                <svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>
+                History Point
+            </a>
+        @endif
+    </div>
 
     @if (session('success'))
         <div class="tp-alert tp-alert--ok" role="status">{{ session('success') }}</div>
